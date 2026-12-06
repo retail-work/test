@@ -1,0 +1,399 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+{{ 'section-related-products.css' | asset_url | stylesheet_tag }}
+
+{% if section.settings.image_shape == 'blob' %}
+  {{ 'mask-blobs.css' | asset_url | stylesheet_tag }}
+{% endif %}
+
+{%- assign complementary_products = product.metafields['shopify--discovery--product_recommendation']['complementary_products'].value -%}
+{%- if complementary_products == blank -%}
+  {%- assign complementary_products = product.metafields.shopify.recommendations.complementary_products.value -%}
+{%- endif -%}
+{%- if complementary_products == blank -%}
+  {%- assign complementary_products = product.metafields.custom.complementary_products.value -%}
+{%- endif -%}
+
+{%- if complementary_products != blank and complementary_products.size > 1 -%}
+  {%- style -%}
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+      padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+    }
+    @media screen and (min-width: 750px) {
+      .section-{{ section.id }}-padding {
+        padding-top: {{ section.settings.padding_top }}px;
+        padding-bottom: {{ section.settings.padding_bottom }}px;
+      }
+    }
+
+    /* Ẩn bộ nút slider mặc định trên màn hình lớn */
+    .complementary-products .slider-buttons {
+      display: none !important;
+    }
+
+    /* Định dạng nút Next và Prev hiển thị dạng mũi tên thanh mảnh bên phải/trái trên mobile và tablet */
+    @media screen and (max-width: 989px) {
+      .complementary-products slider-component {
+        position: relative;
+        display: block;
+        overflow: visible !important;
+      }
+
+      /* Đặt vùng chứa phím bấm làm container thường, định vị tuyệt đối các phím con trực tiếp */
+      .complementary-products .slider-buttons {
+        display: block !important;
+        position: static !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+      }
+
+      /* Ẩn bộ đếm số trang */
+      .complementary-products .slider-counter {
+        display: none !important;
+      }
+
+      /* Định dạng chung cho cả phím Next và Prev */
+      .complementary-products .slider-button--prev,
+      .complementary-products .slider-button--next {
+        position: absolute !important;
+        top: 40% !important; /* Căn giữa theo chiều dọc của ảnh sản phẩm */
+        transform: translateY(-50%) !important;
+        z-index: 15 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        width: 54px !important;
+        height: 70px !important;
+        color: #000 !important;
+        opacity: 0.8;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0 !important;
+      }
+
+      /* Đặt vị trí riêng biệt cho từng nút */
+      .complementary-products .slider-button--prev {
+        left: 0.5rem !important;
+      }
+
+      .complementary-products .slider-button--next {
+        right: 0.5rem !important;
+      }
+
+      .complementary-products .slider-button--prev:hover,
+      .complementary-products .slider-button--next:hover {
+        opacity: 1;
+      }
+
+      /* Mũi tên to rõ nét hơn */
+      .complementary-products .slider-button--prev svg,
+      .complementary-products .slider-button--next svg {
+        width: 38px !important;
+        height: 38px !important;
+      }
+
+      /* Reset xoay mũi tên do Dawn mặc định xoay -90deg/90deg */
+      .complementary-products .slider-button--prev .icon-prev-chevron,
+      .complementary-products .slider-button--next .icon-next-chevron {
+        transform: none !important;
+      }
+      .complementary-products .slider-button--prev:not([disabled]):hover .icon-prev-chevron,
+      .complementary-products .slider-button--next:not([disabled]):hover .icon-next-chevron {
+        transform: scale(1.1) !important;
+      }
+
+      /* Ẩn nút đi khi ở đầu trang (Prev) hoặc cuối trang (Next) */
+      .complementary-products .slider-button--prev[disabled],
+      .complementary-products .slider-button--next[disabled] {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none;
+      }
+
+      /* Không thêm padding/scroll-padding vào slider để hiển thị khít đúng 2 sản phẩm (không bị lòi sản phẩm trước đó khi snap) */
+      .complementary-products .slider {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        scroll-padding-left: 0 !important;
+        scroll-padding-right: 0 !important;
+      }
+    }
+  {%- endstyle -%}
+
+  <div class="color-{{ section.settings.color_scheme }} gradient no-js-hidden">
+    <div class="related-products complementary-products section-{{ section.id }}-padding isolate custom-padding">
+      <h2 class="related-products__heading {{ section.settings.heading_size }} page-width">
+        {{ section.settings.heading | upcase }}
+      </h2>
+      <slider-component class="slider-mobile-gutter">
+        <ul
+          id="Slider-{{ section.id }}"
+          class="grid product-grid contains-card contains-card--product{% if settings.card_style == 'standard' %} contains-card--standard{% endif %} grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down slider slider--tablet"
+          role="list"
+          style="margin: 0 1.5rem;"
+        >
+          {%- for item in complementary_products limit: section.settings.products_to_show -%}
+            <li
+              id="Slide-{{ section.id }}-{{ forloop.index }}"
+              class="grid__item slider__slide"
+            >
+              {% render 'card-product',
+                card_product: item,
+                media_aspect_ratio: section.settings.image_ratio,
+                image_shape: section.settings.image_shape,
+                show_secondary_image: section.settings.show_secondary_image,
+                show_vendor: section.settings.show_vendor,
+                show_rating: section.settings.show_rating,
+                show-custom-badge: true
+              %}
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        <div class="slider-buttons no-js-hidden">
+          <button
+            type="button"
+            class="slider-button slider-button--prev"
+            name="previous"
+            aria-label="{{ 'general.slider.previous_slide' | t }}"
+            aria-controls="Slider-{{ section.id }}"
+            data-step="2"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon icon-prev-chevron">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div class="slider-counter caption">
+            <span class="slider-counter--current">1</span>
+            <span aria-hidden="true"> / </span>
+            <span class="slider-counter--total">
+              {%- if complementary_products.size > section.settings.products_to_show -%}
+                {{- section.settings.products_to_show -}}
+              {%- else -%}
+                {{- complementary_products.size -}}
+              {%- endif -%}
+            </span>
+          </div>
+          <button
+            type="button"
+            class="slider-button slider-button--next"
+            name="next"
+            aria-label="{{ 'general.slider.next_slide' | t }}"
+            aria-controls="Slider-{{ section.id }}"
+            data-step="2"
+          >
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon icon-next-chevron">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </slider-component>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Complementary products",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "To select complementary products, add them using the Shopify Search & Discovery app."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "default": "Style with",
+      "label": "Heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "h2",
+          "label": "Small"
+        },
+        {
+          "value": "h1",
+          "label": "Medium"
+        },
+        {
+          "value": "h0",
+          "label": "Large"
+        }
+      ],
+      "default": "h1",
+      "label": "Heading size"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 4,
+      "label": "Maximum products to show"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "label": "Number of columns on desktop"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "background-1"
+    },
+    {
+      "type": "header",
+      "content": "Product card settings"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        }
+      ],
+      "default": "adapt",
+      "label": "Image ratio"
+    },
+    {
+      "type": "select",
+      "id": "image_shape",
+      "options": [
+        {
+          "value": "default",
+          "label": "Default"
+        },
+        {
+          "value": "arch",
+          "label": "Arch"
+        },
+        {
+          "value": "blob",
+          "label": "Blob"
+        },
+        {
+          "value": "chevronleft",
+          "label": "Chevron left"
+        },
+        {
+          "value": "chevronright",
+          "label": "Chevron right"
+        },
+        {
+          "value": "diamond",
+          "label": "Diamond"
+        },
+        {
+          "value": "parallelogram",
+          "label": "Parallelogram"
+        },
+        {
+          "value": "round",
+          "label": "Round"
+        }
+      ],
+      "default": "default",
+      "label": "Image shape"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "default": false,
+      "label": "Show secondary image on hover"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "default": false,
+      "label": "Show vendor"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "default": false,
+      "label": "Show product rating"
+    },
+    {
+      "type": "header",
+      "content": "Mobile layout"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "default": "2",
+      "label": "Number of columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 column"
+        },
+        {
+          "value": "2",
+          "label": "2 columns"
+        },
+        {
+          "value": "3",
+          "label": "3 columns"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Complementary products"
+    }
+  ]
+}
+{% endschema %}

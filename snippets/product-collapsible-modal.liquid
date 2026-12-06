@@ -1,0 +1,221 @@
+{% comment %}
+  Renders a collapsible tab as a modal popup.
+
+  Accepts:
+  - block: {Object} block object with collapsible tab settings.
+  - product: {Object} product object (for metafields like size_chart).
+  - modal_prefix: {String} prefix for modal IDs (e.g., 'box3').
+
+  Usage:
+  {% render 'product-collapsible-modal',
+    block: block,
+    product: product,
+    modal_prefix: 'box3'
+  %}
+{% endcomment %}
+
+<div class="product__accordion accordion quick-add-hidden" {{ block.shopify_attributes }}>
+  <modal-opener
+    class="product-accordion-modal__opener quick-add-hidden"
+    data-modal="#AccordionModal-{{ modal_prefix }}-{{ block.id }}"
+    {{ block.shopify_attributes | upcase }}
+  >
+    {%- assign heading_display = block.settings.heading | default: block.settings.page.title | upcase -%}
+    <button
+      id="ProductAccordion-{{ block.id }}"
+      class="product-accordion-modal__button link none_underlined-link"
+      style="width: 100%;"
+      type="button"
+      aria-haspopup="dialog"
+    >
+      <h2 class="h4 inline-richtext caption-with-letter-spacing" 
+        style="display: flex; align-items: center; justify-content: space-between; width: 95%;">
+        <span>{{ heading_display }}</span>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="10" height="10"
+          viewBox="0 0 10 10"
+          fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"
+          aria-hidden="true"
+          class="accordion-chevron"
+        >
+          <path d="M3 1l4 4-4 4"/>
+        </svg>
+      </h2>
+    </button>
+  </modal-opener>
+
+  <!-- No JS fallback -->
+  <a href="{{ block.settings.page.url }}" class="product-accordion-modal__button link no-js">
+    {{ heading_display }}
+  </a>
+
+  <!-- Modal content -->
+  <div id="AccordionModal-{{ modal_prefix }}-{{ block.id }}" class="product-accordion-modal">
+    <div class="product-accordion-modal__overlay">
+      <div class="product-accordion-modal__content" role="dialog" aria-modal="true">
+        <button type="button" class="product-accordion-modal__close-button" data-modal-close>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+            fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+
+        <div class="rte" style="font-size: 1rem !important; overflow: auto;">
+          {% assign heading_text = block.settings.heading | default: block.settings.page.title | strip %}
+          {% assign heading_lower = heading_text | downcase %}
+          {% assign size_chart_metafield = product.metafields.custom.size_chart_text %}
+
+          {% if heading_lower contains 'size' or heading_lower contains 'chart' %}
+            {% if size_chart_metafield != blank %}
+              <div class="size-chart-text">
+                {{ size_chart_metafield | newline_to_br }}
+              </div>
+            {% else %}
+              {{ block.settings.content }}
+              {{ block.settings.page.content }}
+            {% endif %}
+
+          {% elsif heading_lower contains 'dimension' or heading_lower contains 'measurement' %}
+            {{ block.settings.content }}
+            {{ block.settings.page.content }}
+
+          {% elsif heading_lower contains 'shipping' or heading_lower contains 'return' or heading_lower contains 'exchange' or heading_lower contains 'policy' %}
+            {% assign is_accessory = false %}
+            {% for collection in product.collections %}
+              {% assign c_handle = collection.handle %}
+              {% if c_handle == 'accessories-view-all' or c_handle contains 'accessory' or c_handle contains 'accessories' or c_handle contains 'swim' or c_handle contains 'bag' or c_handle contains 'hat' or c_handle contains 'jewelry' or c_handle contains 'eyewear' or c_handle contains 'decor' or c_handle contains 'one-piece' or c_handle contains 'one piece' %}
+                {% assign is_accessory = true %}
+              {% endif %}
+            {% endfor %}
+            
+            {% assign cat_name = product.category.name | downcase %}
+            {% assign cat_full = product.category.full_name | downcase %}
+            {% capture cat_str %}{{ product.category }}{% endcapture %}
+            {% assign cat_str = cat_str | downcase %}
+            {% if cat_name contains 'one-piece' or cat_name contains 'one piece' or cat_name contains 'jumpsuit' or cat_name contains 'romper' or cat_name contains 'bodysuit' or cat_name contains 'swim' or cat_name contains 'monokini' or cat_name contains 'bikini' or cat_full contains 'one-piece' or cat_full contains 'one piece' or cat_full contains 'swim' or cat_str contains 'one-piece' or cat_str contains 'one piece' or cat_str contains 'swim' %}
+              {% assign is_accessory = true %}
+            {% endif %}
+
+            {% assign type_lower = product.type | downcase %}
+            {% if type_lower contains 'accessory' or type_lower contains 'accessories' or type_lower contains 'bag' or type_lower contains 'keychain' or type_lower contains 'jewelry' or type_lower contains 'wallet' or type_lower contains 'hat' or type_lower contains 'cap' or type_lower contains 'socks' or type_lower contains 'belt' or type_lower contains 'phone' or type_lower contains 'case' or type_lower contains 'cover' or type_lower contains 'charm' or type_lower contains 'airpods' or type_lower contains 'one-piece' or type_lower contains 'one piece' or type_lower contains 'jumpsuit' or type_lower contains 'romper' or type_lower contains 'bodysuit' or type_lower contains 'swimwear' or type_lower contains 'swimsuit' or type_lower contains 'swim' or type_lower contains 'monokini' or type_lower contains 'bikini' or type_lower contains 'arm warmer' or type_lower contains 'sleeve' or type_lower contains 'bandana' or type_lower contains 'headtie' or type_lower contains 'head tie' or type_lower contains 'lanyard' or type_lower contains 'chain' or type_lower contains 'bracelet' or type_lower contains 'pendant' or type_lower contains 'earring' or type_lower contains 'necklace' or type_lower contains 'ring' or type_lower contains 'backpack' or type_lower contains 'eyewear' or type_lower contains 'glasses' or type_lower contains 'sunglass' or type_lower contains 'lamp' or type_lower contains 'decor' %}
+              {% assign is_accessory = true %}
+            {% endif %}
+            
+            {% for tag in product.tags %}
+              {% assign t_lower = tag | downcase %}
+              {% if t_lower == 'spring' or t_lower contains 'spring summer' or t_lower contains 'spring/summer' %}
+                {% continue %}
+              {% endif %}
+              {% if t_lower contains 'bag' or t_lower contains 'keychain' or t_lower contains 'home decor' or t_lower contains 'phone' or t_lower contains 'case' or t_lower contains 'cover' or t_lower contains 'charm' or t_lower contains 'airpods' or t_lower contains 'accessory' or t_lower contains 'accessories' or t_lower contains 'jewelry' or t_lower contains 'necklace' or t_lower contains 'ring' or t_lower contains 'wallet' or t_lower contains 'one-piece' or t_lower contains 'one piece' or t_lower contains 'jumpsuit' or t_lower contains 'romper' or t_lower contains 'bodysuit' or t_lower contains 'swimwear' or t_lower contains 'swimsuit' or t_lower contains 'swim' or t_lower contains 'monokini' or t_lower contains 'bikini' or t_lower contains 'arm warmer' or t_lower contains 'sleeve' or t_lower contains 'bandana' or t_lower contains 'headtie' or t_lower contains 'head tie' or t_lower contains 'belt' or t_lower contains 'hat' or t_lower contains 'cap' or t_lower contains 'lanyard' or t_lower contains 'chain' or t_lower contains 'bracelet' or t_lower contains 'pendant' or t_lower contains 'earring' or t_lower contains 'backpack' or t_lower contains 'eyewear' or t_lower contains 'glasses' or t_lower contains 'sunglass' or t_lower contains 'lamp' or t_lower contains 'decor' or t_lower contains 'socks' %}
+                {% assign is_accessory = true %}
+              {% endif %}
+            {% endfor %}
+
+            {% assign title_lower = product.title | downcase %}
+            {% if title_lower contains 'airpods' or title_lower contains 'cover' or title_lower contains 'charm' or title_lower contains 'case' or title_lower contains 'keychain' or title_lower contains 'wallet' or title_lower contains 'one-piece' or title_lower contains 'one piece' or title_lower contains 'jumpsuit' or title_lower contains 'romper' or title_lower contains 'bodysuit' or title_lower contains 'swimwear' or title_lower contains 'swimsuit' or title_lower contains 'monokini' or title_lower contains 'bikini' or title_lower contains 'swim' or title_lower contains 'arm warmer' or title_lower contains 'bandana' or title_lower contains 'headtie' or title_lower contains 'lanyard' or title_lower contains 'wallet chain' or title_lower contains 'bracelet' or title_lower contains 'pendant' or title_lower contains 'earring' or title_lower contains 'necklace' or title_lower contains 'ring' or title_lower contains 'backpack' or title_lower contains 'shoulder bag' or title_lower contains 'bag charm' or title_lower contains 'eyewear' or title_lower contains 'sunglass' or title_lower contains 'lamp' %}
+              {% assign has_spring = false %}
+              {% if title_lower contains 'spring' %}
+                {% assign has_spring = true %}
+              {% endif %}
+              {% assign has_ring = false %}
+              {% if title_lower contains 'ring' %}
+                {% assign has_ring = true %}
+              {% endif %}
+              {% if has_spring and has_ring == false %}
+                {% comment %} skip spring non-ring products {% endcomment %}
+              {% else %}
+                {% assign is_accessory = true %}
+              {% endif %}
+            {% endif %}
+
+            {% assign vendor_lower = product.vendor | downcase %}
+            {% assign availability = product.metafields.custom.availability.value | default: product.metafields.custom.availability | downcase %}
+            {% assign is_made_to_order = false %}
+            {% if availability contains 'made to order' or availability contains 'made-to-order' %}
+              {% assign is_made_to_order = true %}
+            {% endif %}
+            {% for tag in product.tags %}
+              {% assign tag_lower = tag | downcase %}
+              {% if tag_lower == 'made to order' or tag_lower == 'made-to-order' %}
+                {% assign is_made_to_order = true %}
+              {% endif %}
+            {% endfor %}
+
+            {% assign is_an_heritage_made_to_order_over_200 = false %}
+            {% if vendor_lower contains 'an heritage' and is_made_to_order and product.price >= 19900 %}
+              {% assign is_an_heritage_made_to_order_over_200 = true %}
+            {% endif %}
+
+            {% if is_an_heritage_made_to_order_over_200 %}
+              <div class="shipping-and-return-content">
+                <p><strong>Made-to-Order Notice:</strong><br>
+                Items marked as made-to-order are produced specifically for you per our designer policy and are not eligible for returns or exchanges once purchased. To help ensure the best fit, please include your personal measurements in the notes at checkout.<br>
+                If you have any questions or concerns about your order, please reach out at <a href="mailto:support@example.com" style="text-decoration: none;"><b>support@example.com</b></a> for immediate assistant.</p>
+                <p><strong>Shipping Origin:</strong> Vietnam</p>
+                <p><strong>Return Policy:</strong> Per the designer's policy, made-to-order items are not eligible for a return, except in cases of defect or damage. Please check our <a href="/pages/shipping-policy"><b>Shipping</b></a>/<a href="/pages/exchange-policy"><b>Exchange Policy</b></a> for more details.</p>
+              </div>
+            {% elsif is_accessory %}
+              <div class="shipping-and-return-content">
+                <p><strong>Pre-Order Notice:</strong> This item will take 2-4 weeks to arrive.</p>
+                <p><strong>Shipping Origin:</strong> Vietnam</p>
+                <p><strong>Return Policy:</strong> As per the designer's policy, this item is not eligible for return or exchange.</p>
+                <p>Please check our <a href="/pages/shipping-policy"><b>Shipping Policy</b></a> / <a href="/pages/exchange-policy"><b>Exchange Policy</b></a> for more details.</p>
+              </div>
+            {% elsif product.metafields.custom.shipping_and_return != blank %}
+              <div class="shipping-and-return-content">
+                {% assign mf = product.metafields.custom.shipping_and_return %}
+                {% if mf.type == 'rich_text_field' or mf.value != blank %}
+                  {{ mf | metafield_tag }}
+                {% else %}
+                  {{ mf }}
+                {% endif %}
+              </div>
+              <script>
+                (function() {
+                  var container = document.currentScript.previousElementSibling;
+                  if (container && (!container.innerHTML || container.innerHTML.trim() === '')) {
+                    var raw = {{ product.metafields.custom.shipping_and_return | json }};
+                    if (raw) {
+                      try {
+                        var data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                        function renderNode(node) {
+                          if (!node) return '';
+                          if (node.type === 'root') return (node.children || []).map(renderNode).join('');
+                          if (node.type === 'paragraph') return '<p>' + (node.children || []).map(renderNode).join('') + '</p>';
+                          if (node.type === 'text') return node.bold ? '<b>' + (node.value || '') + '</b>' : (node.value || '');
+                          if (node.type === 'list') {
+                            var tag = node.listType === 'unordered' ? 'ul' : 'ol';
+                            return '<' + tag + '>' + (node.children || []).map(renderNode).join('') + '</' + tag + '>';
+                          }
+                          if (node.type === 'list-item') return '<li>' + (node.children || []).map(renderNode).join('') + '</li>';
+                          if (node.type === 'link') return '<a href="' + (node.url || '#') + '">' + (node.children || []).map(renderNode).join('') + '</a>';
+                          return node.value || '';
+                        }
+                        container.innerHTML = renderNode(data);
+                      } catch(e) {
+                        container.innerHTML = raw;
+                      }
+                    }
+                  }
+                })();
+              </script>
+            {% else %}
+              <div class="shipping-and-return-content">
+                <p><strong>Pre-Order Notice:</strong> This item will take 2-4 weeks to arrive.</p>
+                <p><strong>Shipping Origin:</strong> Vietnam</p>
+                <p><strong>Return Policy:</strong> As per the designer's policy, you can exchange this item within 7 days of delivery.</p>
+                <p>Please check our <a href="/pages/shipping-policy"><b>Shipping Policy</b></a> / <a href="/pages/exchange-policy"><b>Exchange Policy</b></a> for more details.</p>
+              </div>
+            {% endif %}
+
+          {% else %}
+            {{ block.settings.content }}
+            {{ block.settings.page.content }}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

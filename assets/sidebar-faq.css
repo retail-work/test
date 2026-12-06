@@ -1,0 +1,326 @@
+.sidebar-faq-nested {
+    padding: 60px 0;
+    background: #fff;
+}
+
+.faq-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 40px;
+    border-bottom: 1px solid #eee;
+}
+
+.faq-sidebar {
+    border-right: 1px solid #eee;
+}
+
+.main-tab {
+    padding: 16px 20px;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+}
+
+.main-tab .arrow {
+    transition: transform 0.3s;
+}
+
+.main-category.open .main-tab .arrow {
+    transform: rotate(180deg);
+}
+
+.sub-categories {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+}
+
+.main-category.open .sub-categories {
+    max-height: 1000px;
+    /* Fix: tăng lên để không bị cắt */
+}
+
+.sub-tab {
+    padding: 12px 20px 12px 40px;
+    cursor: pointer;
+    color: #555;
+}
+
+.sub-tab:hover {
+    background: #f8f8f8;
+}
+
+.sub-tab.active {
+    font-weight: 600;
+    color: #000;
+    background: #f9f9f9;
+}
+
+.faq-sub-content {
+    display: none;
+}
+
+.faq-sub-content.active {
+    display: block;
+    animation: fadeIn 0.4s;
+}
+
+.faq-accordion .faq-item {
+    border: 1px solid #EAEAEA;
+    background-color: #EAEAEA;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+}
+
+.faq-q {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.faq-qt {
+    margin-left: 1.5rem;
+    font-weight: 550;
+    color: #222;
+    letter-spacing: 0.2px;
+    font-size: 13px;
+}
+
+.faq-q .toggle-icon {
+    margin: 3px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 36px;
+    height: 36px;
+    background-color: #fff;
+    border: 1px solid #eee;
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 1.2rem;
+    color: #555;
+    transition: all 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    box-sizing: border-box;
+     overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.faq-item.open .faq-q .toggle-icon {
+    transform: rotate(45deg);
+    background-color: #FAFAFA;
+    -webkit-tap-highlight-color: transparent;
+    color: #000;
+}
+
+.faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    margin: 0 1.5rem;
+}
+
+.faq-a h1,
+.faq-a h2,
+.faq-a h3,
+.faq-a h4,
+.faq-a h5,
+.faq-a h6 {
+    margin: 0;
+}
+
+/* Nhắm trực tiếp vào thẻ a bên trong class faq-a */
+.faq-a a, 
+.faq-a a span {
+  color: black !important;
+  text-decoration-color: black !important; /* Đảm bảo gạch chân cũng màu đen */
+}
+
+/* Giữ màu đen cho tất cả trạng thái của link */
+.faq-a a:hover, 
+.faq-a a:visited, 
+.faq-a a:active {
+  color: black !important;
+}
+
+.faq-item.open .faq-a {
+    margin: 0 1.5rem 1.5rem 1.5rem;
+    max-height: none;
+    color: black !important
+}
+
+/* NO-QUESTION LOGIC (giữ nguyên tuyệt vời của bạn) */
+.faq-item.no-question {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+}
+
+.faq-item.no-question.open {
+    background-color: #fff;
+    border: 1px solid #eee;
+}
+
+.faq-item.no-question.open .faq-q {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    z-index: 10;
+    justify-content: center;
+    align-items: center;
+}
+
+.faq-item.no-question.open .faq-qt {
+    display: none;
+}
+
+.faq-item.no-question.open .toggle-icon {
+    width: 38px;
+    height: 38px;
+    background: #fff;
+    border: 1px solid #eee;
+}
+
+.faq-item.no-question.open .faq-a {
+    margin: 0 1.5rem 1.5rem 1.5rem !important;
+    padding-top: 1.5rem;
+}
+
+.mobile-faq-content {
+    display: none !important
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .faq-accordion {
+        margin: 1rem 0;
+    }
+
+    .hide-on-mobile {
+        display: none !important
+    }
+
+    .mobile-faq-content {
+        display: block !important
+    }
+
+    .faq-layout {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .faq-sidebar {
+        border-right: none;
+        border-bottom: none;
+    }
+
+    .faq-content-1 {
+        display: none !important;
+    }
+
+    /* Main tab mobile */
+    .main-tab {
+        padding: 20px;
+        font-size: 1.1rem;
+        background: #fafafa;
+    }
+
+    .main-tab::after {
+        content: "";
+        width: 12px;
+        height: 12px;
+        border-right: 2px solid #555;
+        border-bottom: 2px solid #555;
+        transform: rotate(45deg);
+        transition: transform 0.3s;
+        margin-left: auto;
+    }
+
+    .main-category.open .main-tab::after {
+        transform: rotate(-135deg);
+    }
+
+    /* Sub-tab mobile + FAQ inline */
+    .sub-tab {
+        padding: 16px 20px 16px 40px;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 1rem;
+    }
+
+    .sub-tab.active {
+        background: #f8f8f8;
+        position: relative;
+    }
+
+    .sub-tab.active::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: #000;
+    }
+
+    /* FAQ hiển thị ngay dưới sub-tab active */
+    .mobile-faq-content {
+        display: none !important;
+        /* padding: 0 20px 30px 40px; */
+        background: #fff;
+        border-top: 1px solid #f0f0f0;
+        animation: fadeIn 0.4s ease;
+    }
+
+    .sub-tab.active+.mobile-faq-content {
+        display: block !important;
+    }
+
+    .mobile-faq-content h2 {
+        font-size: 1.3rem;
+        margin: 0 0 20px 0;
+        font-weight: 600;
+        padding-left: 4px;
+    }
+
+    .mobile-faq-content .faq-qt {
+        margin-left: 1.2rem;
+        font-size: 1rem;
+    }
+
+    .mobile-faq-content .toggle-icon {
+        width: 38px;
+        height: 38px;
+        box-sizing: border-box;
+        overflow: hidden;
+        flex-shrink: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+    }
+
+    .mobile-faq-content .faq-item.no-question.open .faq-a {
+        padding-top: 2.5rem;
+    }
+}

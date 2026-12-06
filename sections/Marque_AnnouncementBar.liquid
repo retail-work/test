@@ -1,0 +1,200 @@
+<style>
+      .custom-marquee {
+        position: relative;
+        width: 100vw;
+        max-width: 100%;
+        height: 3.5rem;
+        overflow: hidden;
+        background: {{ section.settings.colorBackground }};
+        color: {{ section.settings.colorText }};
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 20px;
+        z-index: 110 !important;
+      }
+
+      .custom-marquee a {
+        color: {{ section.settings.colorText }};
+        text-decoration: none;
+      }
+
+      .custom-marquee a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .custom-marquee .track {
+        display: inline-block;
+        white-space: nowrap;
+      }
+
+      .custom-marquee .track {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+      .close-btn {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: black;
+        border: none;
+        font-size: 16px;
+        cursor: pointer;
+        padding: 2px 8px;
+        background-color: transparent;
+      }
+
+    @media (max-width: 768px) {
+    .custom-marquee .track {
+      white-space: normal !important;
+    }
+
+    .custom-marquee #marqueeText {
+      display: inline-block;
+      text-align: center;
+      white-space: normal;
+      line-height: 1.4;
+    }
+  }
+</style>
+
+<div class="custom-marquee" id="marquee" role="region" {{ section.shopify_attributes }}>
+  <button class="close-btn" onclick="closeMarquee()">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="black"
+      stroke-width="1"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <line x1="18" y1="6" x2="6" y2="18"/>
+      <line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+  </button>
+  <div class="track">
+    <span
+      class="content"
+      id="marqueeTextWrapper"
+      data-text1="{{ section.settings.text1 | escape }}"
+      data-text2="{{ section.settings.text2 | escape }}"
+      data-text3="{{ section.settings.text3 | escape }}"
+      data-text4="{{ section.settings.text4 | escape }}"
+      data-link="{{ section.settings.link }}"
+    >
+      <a id="marqueeTextLink" href="{{ section.settings.link }}">
+        <span id="marqueeText">{{ section.settings.text1 | escape }}</span>
+      </a>
+    </span>
+  </div>
+</div>
+
+<script>
+        const wrapper = document.getElementById("marqueeTextWrapper");
+
+        const texts = [
+          wrapper.dataset.text1,
+          wrapper.dataset.text2,
+          wrapper.dataset.text3,
+          wrapper.dataset.text4
+        ];
+
+        const links = [
+          wrapper.dataset.link,
+          wrapper.dataset.link,
+          "/collections/all",
+          wrapper.dataset.link
+        ];
+
+        const marqueeText = document.getElementById("marqueeText");
+        const marqueeLink = document.getElementById("marqueeTextLink");
+        const track = document.querySelector(".track");
+
+        let index = 0;
+
+    function showNextText() {
+      const isMobile = window.innerWidth <= 768;
+
+      marqueeText.innerText = texts[index];
+      marqueeLink.href = links[index];
+
+      if (index === 2 && isMobile) {
+    marqueeText.classList.add("multiline-text");
+  } else {
+    marqueeText.classList.remove("multiline-text");
+  }
+
+      track.classList.remove("marquee-scroll");
+
+      const delay = 3800;
+
+      setTimeout(() => {
+        index = (index + 1) % texts.length;
+        showNextText();
+      }, delay);
+    }
+
+   function closeMarquee() {
+    const marquee = document.getElementById("marquee");
+    if (marquee) {
+      marquee.style.display = "none";
+    }
+  }
+        showNextText();
+</script>
+
+{% schema %}
+{
+  "name": "Marquee Announcement",
+ "settings": [
+  {
+    "type": "text",
+    "id": "text1",
+    "default": "FREE US SHIPPING ON ORDERS OVER $250.",
+    "label": "Text 1"
+  },
+  {
+    "type": "text",
+    "id": "text2",
+    "default": "FREE EUROPE SHIPPING ON ORDERS OVER €400.",
+    "label": "Text 2"
+  },
+    {
+    "type": "text",
+    "id": "text3",
+    "default":  "SHOP THE IDIOT, CAOSTU, PARADISE SAIGON FOR FREE SHIPPING. ENDS IN 24HRS.",
+    "label": "Text 3"
+  },
+    {
+    "type": "text",
+    "id": "text4",
+    "default":  "SKIP PRE-ORDER. SHOP READY-TO-SHIP",
+    "label": "Text 4"
+  },
+  {
+    "type": "color",
+    "id": "colorBackground",
+    "label": "Background color",
+    "default": "#EAEAEA"
+  },
+  {
+    "type": "color",
+    "id": "colorText",
+    "label": "Text color",
+    "default": "#050505"
+  },
+  {
+    "type": "url",
+    "id": "link",
+    "label": "Link"
+  }
+]
+}
+{% endschema %}

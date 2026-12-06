@@ -1,0 +1,234 @@
+{% comment %}
+  Renders a header drawer menu for mobile and desktop with alphabetical grouping for Designer child links.
+
+  Usage:
+  {% render 'header-drawer' %}
+{% endcomment %}
+<link rel="stylesheet" href="{{ 'component-menu-drawer.css' | asset_url }}?v={{ 'now' | date: '%s' }}">
+
+<header-drawer
+  data-breakpoint="{% if section.settings.menu_type_desktop == 'drawer' %}desktop{% else %}tablet{% endif %}"
+  class="on-mobile"
+>
+  <details id="Details-menu-drawer-container" class="menu-drawer-container">
+    <summary
+      class="header__icon header__icon--menu header__icon--summary link focus-inset"
+      aria-label="{{ 'sections.header.menu' | t }}"
+    >
+      <span>
+        {% render 'icon-hamburger' %}
+        {% render 'icon-close' %}
+      </span>
+    </summary>
+    <div id="menu-drawer" class="gradient menu-drawer motion-reduce custom_menu">
+      <div class="menu-drawer__inner-container">
+        <div class="menu-drawer__navigation-container">
+          <nav class="menu-drawer__navigation">
+            <ul class="menu-drawer__menu has-submenu list-menu" role="list">
+              {%- for link in section.settings.menu.links -%}
+                <li>
+                  {%- if link.links != blank -%}
+                    <details id="Details-menu-drawer-menu-item-{{ forloop.index }}">
+                      <summary
+                        id="HeaderDrawer-{{ link.handle }}"
+                        class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if link.child_active %} menu-drawer__menu-item--active{% endif %}"
+                      >
+                        {{ link.title | escape }}
+                        {% render 'icon-arrow' %}
+                        {% render 'icon-caret' %}
+                      </summary>
+                      <div
+                        id="link-{{ link.handle | escape }}"
+                        class="menu-drawer__submenu has-submenu gradient motion-reduce"
+                        tabindex="-1"
+                      >
+                        <div class="menu-drawer__inner-submenu">
+                          <button class="menu-drawer__close-button link link--text focus-inset" aria-expanded="true">
+                            {% render 'icon-arrow' %}
+                            {{ link.title | escape }}
+                          </button>
+                          {%- if link.title == 'DESIGNERS' -%}
+                            {% comment %} MOBILE: Designers A-Z - Grouped & Sorted like Desktop {% endcomment %}
+                            {% assign links_temp = '' %}
+                            {% for childlink in link.links %}
+                              {% assign title_clean = childlink.title | strip %}
+                              {% assign title_lower = title_clean | downcase %}
+                              {% capture links_temp %}{{ links_temp }}{{ title_lower }}|||{{ childlink.url }}|||{{ title_clean }}~~~{% endcapture %}
+                            {% endfor %}
+
+                            {% assign sorted_raw = links_temp | split: '~~~' | sort %}
+                            {% assign current_group = '' %}
+
+                            <div class="drawer-designers-wrapper">
+                              {% for item in sorted_raw %}
+                                {% unless item == blank %}
+                                  {% assign parts = item | split: '|||' %}
+                                  {% assign l_url = parts[1] %}
+                                  {% assign l_title = parts[2] %}
+
+                                  {% assign first_char = l_title | slice: 0, 1 | upcase %}
+                                  {% if first_char >= 'A' and first_char <= 'Z' %}
+                                    {% assign group = first_char %}
+                                  {% elsif first_char >= '0' and first_char <= '9' %}
+                                    {% assign group = '0-9' %}
+                                  {% else %}
+                                    {% assign group = '#' %}
+                                  {% endif %}
+
+                                  {% if group != current_group %}
+                                    {% if current_group != '' %}
+                                        </ul>
+                                      </div>
+                                    {% endif %}
+                                    <div class="drawer-designer-group">
+                                      <span class="drawer-designer-letter">{{ group }}</span>
+                                      <ul class="drawer-designer-list" role="list">
+                                      {% assign current_group = group %}
+                                  {% endif %}
+
+                                  <li>
+                                    <a
+                                      id="HeaderDrawer-{{ link.handle }}-{{ l_title | handleize }}"
+                                      href="{{ l_url }}"
+                                      class="drawer-designer-link link focus-inset{% if l_url == page.url %} drawer-designer-link--active{% endif %}"
+                                      {% if l_url == page.url %}
+                                        aria-current="page"
+                                      {% endif %}
+                                      style="{% if l_title == 'SALE' %} color: red !important; font-weight: bold;{% endif %}"
+                                    >
+                                      {{ l_title | escape }}
+                                    </a>
+                                  </li>
+
+                                  {% if forloop.last %}
+                                      </ul>
+                                    </div>
+                                  {% endif %}
+                                {% endunless %}
+                              {% endfor %}
+                            </div>
+                          {%- else -%}
+                            {% comment %} Default rendering for non-Designer child links (unchanged) {% endcomment %}
+                            <ul class="menu-drawer__menu list-menu" role="list" tabindex="-1">
+                              {%- for childlink in link.links -%}
+                                <li>
+                                  {%- if childlink.links == blank -%}
+                                    <a
+                                      id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}"
+                                      href="{{ childlink.url }}"
+                                      class="menu-drawer__menu-item link link--text list-menu__item focus-inset{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                      {% if childlink.current %}
+                                        aria-current="page"
+                                      {% endif %}
+                                      style="{% if childlink.title == 'SALE' %} color: red !important; font-weight: bold{% endif %}"
+                                    >
+                                      {{ childlink.title | escape }}
+                                    </a>
+                                  {%- else -%}
+                                    <details id="Details-menu-drawer-{{ link.handle }}-{{ childlink.handle }}">
+                                      <summary
+                                        id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}"
+                                        class="menu-drawer__menu-item link link--text list-menu__item focus-inset"
+                                      >
+                                        {{ childlink.title | escape }}
+                                        {% render 'icon-arrow' %}
+                                        {% render 'icon-caret' %}
+                                      </summary>
+                                      <div
+                                        id="childlink-{{ childlink.handle | escape }}"
+                                        class="menu-drawer__submenu has-submenu gradient motion-reduce"
+                                      >
+                                        <button
+                                          class="menu-drawer__close-button link link--text focus-inset"
+                                          aria-expanded="true"
+                                        >
+                                          {% render 'icon-arrow' %}
+                                          {{ childlink.title | escape }}
+                                        </button>
+                                        <ul
+                                          class="menu-drawer__menu list-menu"
+                                          role="list"
+                                          tabindex="-1"
+                                        >
+                                          {%- for grandchildlink in childlink.links -%}
+                                            <li>
+                                              <a
+                                                id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
+                                                href="{{ grandchildlink.url }}"
+                                                class="menu-drawer__menu-item link link--text list-menu__item focus-inset{% if grandchildlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                                {% if grandchildlink.current %}
+                                                  aria-current="page"
+                                                {% endif %}
+                                              >
+                                                {{ grandchildlink.title | escape }}
+                                              </a>
+                                            </li>
+                                          {%- endfor -%}
+                                        </ul>
+                                      </div>
+                                    </details>
+                                  {%- endif -%}
+                                </li>
+                              {%- endfor -%}
+                            </ul>
+                          {%- endif -%}
+                        </div>
+                      </div>
+                    </details>
+                  {%- else -%}
+                    <a
+                      id="HeaderDrawer-{{ link.handle }}"
+                      href="{{ link.url }}"
+                      class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if link.current %} menu-drawer__menu-item--active{% endif %}"
+                      {% if link.current %}
+                        aria-current="page"
+                      {% endif %}
+                    >
+                      {{ link.title | escape }}
+                    </a>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </nav>
+                    
+          <div class="menu-drawer__utility-links" 
+            style="display: flex !important;
+                  justify-content: space-between !important;
+                  align-items: center; 
+                  width: 100%;"
+          >
+            {%- if shop.customer_accounts_enabled -%}
+              <a
+                href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
+                class="menu-drawer__account link focus-inset h5 medium-hide large-up-hide"
+                style=""
+              >
+                <span style="padding-right: 1rem">
+                  {%- liquid
+                    if customer
+                      echo 'customer.account_fallback' | t | upcase
+                    else
+                      echo 'customer.log_in' | t | upcase
+                    endif
+                  -%}
+                </span>
+                {% render 'icon-account' %}
+              </a>
+            {%- endif -%}
+             <localization-form class="no-js-hidden">
+                    {%- form 'localization', id: 'HeaderCountryMobileForm', class: 'localization-form' -%}
+                      <div>
+                        <h2 class="visually-hidden" id="HeaderCountryMobileLabel">
+                          {{ 'localization.country_label' | t }}
+                        </h2>
+                        {%- render 'country-localization', localPosition: 'HeaderCountryMobile' -%}
+                      </div>
+                    {%- endform -%}
+                  </localization-form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </details>
+</header-drawer>

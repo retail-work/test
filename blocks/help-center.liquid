@@ -1,0 +1,579 @@
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-help-center-{{ ai_gen_id }} {
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.section_padding_top | times: 0.7 }}px 0 {{ block.settings.section_padding_bottom | times: 0.7 }}px 0;
+  }
+
+  .ai-help-center-container-{{ ai_gen_id }} {
+    /* max-width: {{ block.settings.container_width }}px; */
+    /* margin: 0 auto; */
+  }
+
+  .ai-help-center-header-{{ ai_gen_id }} {
+    text-align: center;
+    margin-bottom: {{ block.settings.header_spacing }}px;
+  }
+
+  .ai-help-center-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    font-weight: 700;
+    color: {{ block.settings.title_color }};
+    margin: 0 0 12px;
+  }
+
+  .ai-help-center-subtitle-{{ ai_gen_id }} {
+    font-size: {{ block.settings.subtitle_size }}px;
+    color: {{ block.settings.subtitle_color }};
+    margin: 0;
+  }
+
+  .ai-help-center-grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: {{ block.settings.card_gap }}px;
+  }
+
+  .ai-help-center-card-{{ ai_gen_id }} {
+    background-color: {{ block.settings.card_background }};
+    border: {{ block.settings.card_border_width }}px solid {{ block.settings.card_border_color }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    padding: {{ block.settings.card_padding }}px;
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: {{ block.settings.card_min_height }}px;
+    transition: all 0.3s ease;
+  }
+
+  .ai-help-center-card-{{ ai_gen_id }}:hover {
+    border-color: {{ block.settings.card_hover_border_color }};
+    box-shadow: {{ block.settings.card_hover_shadow_x }}px {{ block.settings.card_hover_shadow_y }}px {{ block.settings.card_hover_shadow_blur }}px {{ block.settings.card_hover_shadow_color }};
+  }
+
+  .ai-help-center-card-{{ ai_gen_id }}:hover .ai-help-center-card-text-{{ ai_gen_id }} {
+    color: {{ block.settings.card_hover_text_color }};
+  }
+
+  .ai-help-center-card-text-{{ ai_gen_id }} {
+    font-size: {{ block.settings.card_text_size }}px;
+    font-weight: 700;
+    color: {{ block.settings.card_text_color }};
+    margin: 0;
+    transition: color 0.3s ease;
+  }
+
+  @media screen and (max-width: 989px) {
+    .ai-help-center-grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ai-help-center-title-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.title_size }}px * 0.85);
+    }
+
+    .ai-help-center-card-text-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.card_text_size }}px * 0.9);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-help-center-grid-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+    }
+
+    .ai-help-center-{{ ai_gen_id }} {
+      padding: {{ block.settings.section_padding_top | times: 0.7 }}px 0 {{ block.settings.section_padding_bottom | times: 0.7 }}px 0;
+    }
+
+    .ai-help-center-title-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.title_size }}px * 0.75);
+    }
+
+    .ai-help-center-subtitle-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.subtitle_size }}px * 0.9);
+    }
+  }
+{% endstyle %}
+
+<div class="ai-help-center-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-help-center-container-{{ ai_gen_id }} page-width">
+    {% if block.settings.show_header %}
+      <div class="ai-help-center-header-{{ ai_gen_id }}">
+        {% if block.settings.title != blank %}
+          <h2 class="ai-help-center-title-{{ ai_gen_id }}">{{ block.settings.title }}</h2>
+        {% endif %}
+        {% if block.settings.subtitle != blank %}
+          <p class="ai-help-center-subtitle-{{ ai_gen_id }}">{{ block.settings.subtitle }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="ai-help-center-grid-{{ ai_gen_id }}">
+      {% if block.settings.category_1_enabled %}
+        <a 
+          href="{{ block.settings.category_1_link }}" 
+          class="ai-help-center-card-{{ ai_gen_id }}"
+        >
+          <p class="ai-help-center-card-text-{{ ai_gen_id }}">{{ block.settings.category_1_text }}</p>
+        </a>
+      {% endif %}
+
+      {% if block.settings.category_2_enabled %}
+        <a 
+          href="{{ block.settings.category_2_link }}" 
+          class="ai-help-center-card-{{ ai_gen_id }}"
+        >
+          <p class="ai-help-center-card-text-{{ ai_gen_id }}">{{ block.settings.category_2_text }}</p>
+        </a>
+      {% endif %}
+
+      {% if block.settings.category_3_enabled %}
+        <a 
+          href="{{ block.settings.category_3_link }}" 
+          class="ai-help-center-card-{{ ai_gen_id }}"
+        >
+          <p class="ai-help-center-card-text-{{ ai_gen_id }}">{{ block.settings.category_3_text }}</p>
+        </a>
+      {% endif %}
+
+      {% if block.settings.category_4_enabled %}
+        <a 
+          href="{{ block.settings.category_4_link }}" 
+          class="ai-help-center-card-{{ ai_gen_id }}"
+        >
+          <p class="ai-help-center-card-text-{{ ai_gen_id }}">{{ block.settings.category_4_text }}</p>
+        </a>
+      {% endif %}
+
+      {% if block.settings.category_5_enabled %}
+        <a 
+          href="{{ block.settings.category_5_link }}" 
+          class="ai-help-center-card-{{ ai_gen_id }}"
+        >
+          <p class="ai-help-center-card-text-{{ ai_gen_id }}">{{ block.settings.category_5_text }}</p>
+        </a>
+      {% endif %}
+
+      {% if block.settings.category_6_enabled %}
+        <a 
+          href="{{ block.settings.category_6_link }}" 
+          class="ai-help-center-card-{{ ai_gen_id }}"
+        >
+          <p class="ai-help-center-card-text-{{ ai_gen_id }}">{{ block.settings.category_6_text }}</p>
+        </a>
+      {% endif %}
+
+      {% if block.settings.category_7_enabled %}
+        <a 
+          href="{{ block.settings.category_7_link }}" 
+          class="ai-help-center-card-{{ ai_gen_id }}"
+        >
+          <p class="ai-help-center-card-text-{{ ai_gen_id }}">{{ block.settings.category_7_text }}</p>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Help center",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_header",
+      "label": "Show header",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Help Center"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Title size",
+      "default": 36
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "How can we help you?"
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Subtitle size",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle color",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "header_spacing",
+      "min": 20,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Header spacing",
+      "default": 48
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "min": 1000,
+      "max": 1600,
+      "step": 100,
+      "unit": "px",
+      "label": "Container width",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Card style"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "card_border_width",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Border color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "min": 20,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "card_min_height",
+      "min": 80,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Minimum height",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap between cards",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_text_size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Text size",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "card_text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Card hover effect"
+    },
+    {
+      "type": "color",
+      "id": "card_hover_border_color",
+      "label": "Hover border color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "card_hover_text_color",
+      "label": "Hover text color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "card_hover_shadow_x",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Shadow horizontal offset",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_hover_shadow_y",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Shadow vertical offset",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "card_hover_shadow_blur",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Shadow blur",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "card_hover_shadow_color",
+      "label": "Shadow color",
+      "default": "#00000026"
+    },
+    {
+      "type": "header",
+      "content": "Category 1"
+    },
+    {
+      "type": "checkbox",
+      "id": "category_1_enabled",
+      "label": "Enable category 1",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "category_1_text",
+      "label": "Text",
+      "default": "Returns & Refunds"
+    },
+    {
+      "type": "url",
+      "id": "category_1_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Category 2"
+    },
+    {
+      "type": "checkbox",
+      "id": "category_2_enabled",
+      "label": "Enable category 2",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "category_2_text",
+      "label": "Text",
+      "default": "Delivery & Orders"
+    },
+    {
+      "type": "url",
+      "id": "category_2_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Category 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "category_3_enabled",
+      "label": "Enable category 3",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "category_3_text",
+      "label": "Text",
+      "default": "Payment & Pricing"
+    },
+    {
+      "type": "url",
+      "id": "category_3_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Category 4"
+    },
+    {
+      "type": "checkbox",
+      "id": "category_4_enabled",
+      "label": "Enable category 4",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "category_4_text",
+      "label": "Text",
+      "default": "Account & Security"
+    },
+    {
+      "type": "url",
+      "id": "category_4_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Category 5"
+    },
+    {
+      "type": "checkbox",
+      "id": "category_5_enabled",
+      "label": "Enable category 5",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "category_5_text",
+      "label": "Text",
+      "default": "Benefits & Rewards"
+    },
+    {
+      "type": "url",
+      "id": "category_5_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Category 6"
+    },
+    {
+      "type": "checkbox",
+      "id": "category_6_enabled",
+      "label": "Enable category 6",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "category_6_text",
+      "label": "Text",
+      "default": "Items & Stock Availability"
+    },
+    {
+      "type": "url",
+      "id": "category_6_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Category 7"
+    },
+    {
+      "type": "checkbox",
+      "id": "category_7_enabled",
+      "label": "Enable category 7",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "category_7_text",
+      "label": "Text",
+      "default": "Others"
+    },
+    {
+      "type": "url",
+      "id": "category_7_link",
+      "label": "Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Help center"
+    }
+  ]
+}
+{% endschema %}

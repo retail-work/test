@@ -1,0 +1,94 @@
+{% comment %} Recently Viewed Products - Optimized {% endcomment %}
+
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+{{ 'template-collection.css' | asset_url | stylesheet_tag }}
+{{ 'recently_viewed.css' | asset_url | stylesheet_tag }}
+
+<script>
+  window.currentProduct = {
+    handle: '{{ product.handle }}',
+    title: '{{ product.title | escape }}',
+    vendor: '{{ product.vendor }}',
+    image: '{{ product.featured_image | image_url: width: 800 }}',
+    image2: '{{ product.images[1] | image_url: width: 800 }}',
+    url: '{{ product.url }}',
+    price: '{{ product.price | money }}',
+  };
+</script>
+
+{% if section.settings.image_shape == 'blob' %}
+  {{ 'mask-blobs.css' | asset_url | stylesheet_tag }}
+{% endif %}
+
+{% if section.settings.enable_quick_add %}
+  {{ 'quick-add.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'quick-add.js' | asset_url }}" defer></script>
+  <script src="{{ 'product-form.js' | asset_url }}" defer></script>
+{% endif %}
+
+{%- liquid
+  assign products_to_display = section.settings.collection.all_products_count
+  if section.settings.collection.all_products_count > section.settings.products_to_show
+    assign products_to_display = section.settings.products_to_show
+    assign more_in_collection = true
+  endif
+
+  assign columns_mobile_int = section.settings.columns_mobile | plus: 0
+  assign show_mobile_slider = false
+  if section.settings.swipe_on_mobile and products_to_display > columns_mobile_int
+    assign show_mobile_slider = true
+  endif
+
+  assign show_desktop_slider = false
+  if section.settings.enable_desktop_slider and products_to_display > section.settings.columns_desktop
+    assign show_desktop_slider = true
+  endif
+-%}
+
+<div id="recently-viewed-section" class="color-{{ section.settings.color_scheme }} isolate gradient">
+  <div class="collection section-{{ section.id }}-padding">
+    <div class="collection__title title-wrapper title-wrapper--no-top-margin">
+      <h2 class="title inline-richtext {{ section.settings.heading_size }} page-width">
+        {{ section.settings.title | upcase }}
+      </h2>
+    </div>
+
+    <slider-component
+      class="slider-mobile-gutter"
+      style="display: block; margin: 0 15px"
+    >
+      <ul
+        id="recently-viewed-list"
+        class="grid product-grid contains-card contains-card--product grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down slider slider--desktop slider--tablet grid--peek"
+      ></ul>
+    </slider-component>
+  </div>
+</div>
+
+<script src="{{ 'recently_viewed.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Recently Viewed",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Recently Viewed"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Choose an image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Recently Viewed"
+    }
+  ]
+}
+{% endschema %}

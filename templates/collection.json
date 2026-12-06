@@ -1,0 +1,130 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "image_banner_6UtREC": {
+      "type": "image-banner",
+      "blocks": {
+        "heading_4kBrVn": {
+          "type": "heading",
+          "settings": {
+            "heading": "FREE DOMESTIC SHIPPING FOR A LIMITED TIME ONLY",
+            "heading_size": "h2",
+            "heading_color": "#ffffff"
+          }
+        },
+        "text_tTynpA": {
+          "type": "text",
+          "disabled": true,
+          "settings": {
+            "text": "Give customers details about the banner image(s) or content on the template.",
+            "text_style": "body",
+            "font_size": 24,
+            "font_size_mobile": 18,
+            "font_family": "inherit",
+            "font_color": "#ffffff"
+          }
+        },
+        "buttons_mRLacp": {
+          "type": "buttons",
+          "disabled": true,
+          "settings": {
+            "button_label_1": "Button label",
+            "button_link_1": "",
+            "button_style_secondary_1": false,
+            "button_label_2": "Button label",
+            "button_link_2": "",
+            "button_position_desktop": "center",
+            "button_position_mobile": "center",
+            "button_style_secondary_2": false,
+            "color_text": "",
+            "button_padding": 12,
+            "button_font_size": 10,
+            "button_font_weight": "600",
+            "button_font_family": "'Inter', sans-serif",
+            "color_border": ""
+          }
+        }
+      },
+      "block_order": [
+        "heading_4kBrVn",
+        "text_tTynpA",
+        "buttons_mRLacp"
+      ],
+      "disabled": true,
+      "name": "t:sections.image-banner.presets.name",
+      "settings": {
+        "image": "",
+        "image_2": "",
+        "padding_bottom_desktop": 56,
+        "padding_bottom_mobile": 67,
+        "image_overlay_opacity": 0,
+        "image_focus_y_desktop": 50,
+        "image_focus_y_mobile": 50,
+        "banner_link": "",
+        "image_height": "large",
+        "desktop_content_position": "middle-center",
+        "show_text_box": true,
+        "desktop_content_alignment": "center",
+        "color_scheme": "",
+        "image_behavior": "none",
+        "mobile_image_height": "auto",
+        "mobile_custom_height": 350,
+        "mobile_content_alignment": "center",
+        "mobile_position": "end",
+        "stack_images_on_mobile": false,
+        "show_text_below": false
+      }
+    },
+    "main-collection-banner": {
+      "type": "main-collection-banner",
+      "disabled": true,
+      "settings": {
+        "show_collection_description": true,
+        "show_collection_image": true,
+        "color_scheme": "background-1"
+      }
+    },
+    "main-collection-product-grid": {
+      "type": "main-collection-product-grid",
+      "custom_css": [],
+      "settings": {
+        "products_per_page": 24,
+        "columns_desktop": 4,
+        "image_ratio": "portrait",
+        "image_shape": "default",
+        "show_sale_tag": false,
+        "show_secondary_image": true,
+        "show_vendor": true,
+        "show_rating": false,
+        "enable_quick_add": false,
+        "enable_filtering": true,
+        "filter_type": "drawer",
+        "enable_sorting": false,
+        "columns_mobile": "2",
+        "padding_top": 100,
+        "padding_bottom": 100
+      }
+    },
+    "recently_viewed_Cc8zFH": {
+      "type": "recently-viewed",
+      "disabled": true,
+      "settings": {
+        "title": "Recently Viewed"
+      }
+    }
+  },
+  "order": [
+    "image_banner_6UtREC",
+    "main-collection-banner",
+    "main-collection-product-grid",
+    "recently_viewed_Cc8zFH"
+  ]
+}

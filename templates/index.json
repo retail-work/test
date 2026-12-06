@@ -1,0 +1,99 @@
+{
+  "sections": {
+    "image_banner": {
+      "type": "image-banner",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Demo Storefront",
+            "heading_size": "h1",
+            "heading_color": "#ffffff"
+          }
+        },
+        "buttons": {
+          "type": "buttons",
+          "settings": {
+            "button_label_1": "Shop all",
+            "button_link_1": "shopify://collections/all",
+            "button_style_secondary_1": false,
+            "button_label_2": "",
+            "button_link_2": "",
+            "button_position_desktop": "center",
+            "button_position_mobile": "center",
+            "button_style_secondary_2": false,
+            "color_text": "#ffffff",
+            "button_padding": 10,
+            "button_font_size": 14,
+            "button_font_weight": "400",
+            "button_font_family": "inherit",
+            "color_border": "#ffffff"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "buttons"
+      ],
+      "settings": {
+        "padding_bottom_desktop": 54,
+        "padding_bottom_mobile": 67,
+        "image_overlay_opacity": 20,
+        "image_focus_y_desktop": 50,
+        "image_focus_y_mobile": 50,
+        "banner_link": "",
+        "image_height": "medium",
+        "desktop_content_position": "middle-center",
+        "show_text_box": false,
+        "desktop_content_alignment": "center",
+        "color_scheme": "",
+        "image_behavior": "none",
+        "mobile_image_height": "auto",
+        "mobile_custom_height": 350,
+        "mobile_content_alignment": "center",
+        "mobile_position": "center",
+        "stack_images_on_mobile": false,
+        "show_text_below": false
+      }
+    },
+    "featured_collection": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "Featured Products",
+        "heading_size": "h2",
+        "description": "",
+        "show_description": false,
+        "description_style": "body",
+        "collection": "all",
+        "products_to_show": 10,
+        "columns_desktop": 5,
+        "full_width": true,
+        "show_view_all": true,
+        "view_all_style": "outline",
+        "enable_desktop_slider": false,
+        "color_scheme": "",
+        "image_ratio": "portrait",
+        "image_shape": "default",
+        "button_label": "",
+        "button_link": "",
+        "color_button": "#111",
+        "show_secondary_image": true,
+        "show_vendor": true,
+        "show_rating": false,
+        "enable_quick_add": false,
+        "show_cover_desktop": false,
+        "show_cover_mobile": false,
+        "cover_text_color": "#ffffff",
+        "columns_mobile": "2",
+        "rows_mobile": "2",
+        "swipe_on_mobile": true,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    }
+  },
+  "order": [
+    "image_banner",
+    "featured_collection"
+  ]
+}

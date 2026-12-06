@@ -1,0 +1,679 @@
+{% doc %}
+  @prompt
+    a block with images link to products specifically to that. Images view as horizontal collage, list of items will available once click on the images
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-product-collage-{{ ai_gen_id }} {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .ai-product-collage-scroll-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.image_gap }}px;
+    overflow-x: auto;
+    padding: {{ block.settings.container_padding }}px;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ai-product-collage-scroll-{{ ai_gen_id }}::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .ai-product-collage-scroll-{{ ai_gen_id }}::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+  }
+
+  .ai-product-collage-scroll-{{ ai_gen_id }}::-webkit-scrollbar-thumb {
+    background: {{ block.settings.scrollbar_color }};
+    border-radius: 3px;
+  }
+
+  .ai-product-collage-item-{{ ai_gen_id }} {
+    flex: 0 0 {{ block.settings.image_width }}px;
+    height: {{ block.settings.image_height }}px;
+    position: relative;
+    cursor: pointer;
+    border-radius: {{ block.settings.image_border_radius }}px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .ai-product-collage-item-{{ ai_gen_id }}:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  }
+
+  .ai-product-collage-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ai-product-collage-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .ai-product-collage-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+  }
+
+  .ai-product-collage-empty-state-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .ai-product-collage-overlay-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 50%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-product-collage-item-{{ ai_gen_id }}:hover .ai-product-collage-overlay-{{ ai_gen_id }} {
+    opacity: 1;
+  }
+
+  .ai-product-collage-plus-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    background-color: {{ block.settings.plus_icon_bg_color }};
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: {{ block.settings.plus_icon_color }};
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .ai-product-collage-item-{{ ai_gen_id }}:hover .ai-product-collage-plus-{{ ai_gen_id }} {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+
+  .ai-product-collage-modal-{{ ai_gen_id }} {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+
+  .ai-product-collage-modal-{{ ai_gen_id }}.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .ai-product-collage-modal-content-{{ ai_gen_id }} {
+    background-color: {{ block.settings.modal_bg_color }};
+    border-radius: {{ block.settings.modal_border_radius }}px;
+    padding: 30px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    position: relative;
+    transform: scale(0.8);
+    transition: transform 0.3s ease;
+  }
+
+  .ai-product-collage-modal-{{ ai_gen_id }}.active .ai-product-collage-modal-content-{{ ai_gen_id }} {
+    transform: scale(1);
+  }
+
+  .ai-product-collage-modal-close-{{ ai_gen_id }} {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: {{ block.settings.modal_text_color }};
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-product-collage-modal-close-{{ ai_gen_id }}:hover {
+    opacity: 1;
+  }
+
+  .ai-product-collage-product-{{ ai_gen_id }} {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .ai-product-collage-product-image-{{ ai_gen_id }} {
+    flex: 0 0 150px;
+    height: 150px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .ai-product-collage-product-image-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-product-collage-product-info-{{ ai_gen_id }} {
+    flex: 1;
+    color: {{ block.settings.modal_text_color }};
+  }
+
+  .ai-product-collage-product-title-{{ ai_gen_id }} {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 10px;
+    color: {{ block.settings.modal_text_color }};
+  }
+
+  .ai-product-collage-product-price-{{ ai_gen_id }} {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 15px;
+    color: {{ block.settings.modal_text_color }};
+  }
+
+  .ai-product-collage-product-description-{{ ai_gen_id }} {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    color: {{ block.settings.modal_text_color }};
+  }
+
+  .ai-product-collage-product-link-{{ ai_gen_id }} {
+    display: inline-block;
+    padding: 12px 24px;
+    background-color: {{ block.settings.button_bg_color }};
+    color: {{ block.settings.button_text_color }};
+    text-decoration: none;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-weight: 500;
+    transition: background-color 0.3s ease;
+  }
+
+  .ai-product-collage-product-link-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_bg_color }};
+  }
+
+  .ai-product-collage-empty-product-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 40px 20px;
+    color: {{ block.settings.modal_text_color }};
+  }
+
+  .ai-product-collage-empty-product-title-{{ ai_gen_id }} {
+    font-size: 18px;
+    margin-bottom: 10px;
+    color: {{ block.settings.modal_text_color }};
+  }
+
+  .ai-product-collage-empty-product-text-{{ ai_gen_id }} {
+    font-size: 14px;
+    opacity: 0.7;
+    color: {{ block.settings.modal_text_color }};
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-product-collage-item-{{ ai_gen_id }} {
+      flex: 0 0 {{ block.settings.image_width | times: 0.8 }}px;
+      height: {{ block.settings.image_height | times: 0.8 }}px;
+    }
+
+    .ai-product-collage-product-{{ ai_gen_id }} {
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .ai-product-collage-product-image-{{ ai_gen_id }} {
+      flex: none;
+      width: 100%;
+      height: 200px;
+    }
+
+    .ai-product-collage-modal-content-{{ ai_gen_id }} {
+      padding: 20px;
+    }
+  }
+{% endstyle %}
+
+<product-collage-{{ ai_gen_id }}
+  class="ai-product-collage-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-product-collage-scroll-{{ ai_gen_id }}">
+    {% for i in (1..6) %}
+      {% liquid
+        assign image_key = 'image_' | append: i
+        assign product_key = 'product_' | append: i
+        assign image = block.settings[image_key]
+        assign product = block.settings[product_key]
+      %}
+
+      <div
+        class="ai-product-collage-item-{{ ai_gen_id }}"
+        data-product-index="{{ i }}"
+      >
+        {% if image %}
+          <img
+            src="{{ image | image_url: width: 400 }}"
+            alt="{{ image.alt | escape }}"
+            class="ai-product-collage-image-{{ ai_gen_id }}"
+            loading="lazy"
+            width="400"
+            height="400"
+          >
+        {% else %}
+          <div class="ai-product-collage-placeholder-{{ ai_gen_id }}">
+            {{ 'image' | placeholder_svg_tag }}
+            <div class="ai-product-collage-empty-state-{{ ai_gen_id }}">
+              Add image {{ i }}
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="ai-product-collage-overlay-{{ ai_gen_id }}"></div>
+        <div class="ai-product-collage-plus-{{ ai_gen_id }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="ai-product-collage-modal-{{ ai_gen_id }}" id="ai-product-modal-{{ ai_gen_id }}">
+    <div class="ai-product-collage-modal-content-{{ ai_gen_id }}">
+      <button
+        class="ai-product-collage-modal-close-{{ ai_gen_id }}"
+        aria-label="Close modal"
+      >
+        ×
+      </button>
+      <div id="ai-product-modal-body-{{ ai_gen_id }}">
+      </div>
+    </div>
+  </div>
+</product-collage-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class ProductCollage{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.products = {
+          {% for i in (1..6) %}
+            {% liquid
+              assign product_key = 'product_' | append: i
+              assign product = block.settings[product_key]
+            %}
+            {{ i }}: {% if product %}{{ product | json }}{% else %}null{% endif %}{% unless forloop.last %},{% endunless %}
+          {% endfor %}
+        };
+      }
+
+      connectedCallback() {
+        this.modal = this.querySelector('#ai-product-modal-{{ ai_gen_id }}');
+        this.modalBody = this.querySelector('#ai-product-modal-body-{{ ai_gen_id }}');
+        this.closeButton = this.querySelector('.ai-product-collage-modal-close-{{ ai_gen_id }}');
+        this.items = this.querySelectorAll('.ai-product-collage-item-{{ ai_gen_id }}');
+
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        this.items.forEach((item) => {
+          item.addEventListener('click', (e) => {
+            const productIndex = item.getAttribute('data-product-index');
+            this.showProductModal(productIndex);
+          });
+        });
+
+        this.closeButton.addEventListener('click', () => {
+          this.closeModal();
+        });
+
+        this.modal.addEventListener('click', (e) => {
+          if (e.target === this.modal) {
+            this.closeModal();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && this.modal.classList.contains('active')) {
+            this.closeModal();
+          }
+        });
+      }
+
+      showProductModal(productIndex) {
+        const product = this.products[productIndex];
+        
+        if (product) {
+          this.modalBody.innerHTML = this.renderProduct(product);
+        } else {
+          this.modalBody.innerHTML = this.renderEmptyProduct(productIndex);
+        }
+
+        this.modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      renderProduct(product) {
+        const featuredImage = product.featured_image;
+        const imageHtml = featuredImage 
+          ? `<img src="${featuredImage}" alt="${product.title}" loading="lazy">`
+          : `<div style="background: #f4f4f4; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #999;">No image</div>`;
+
+        return `
+          <div class="ai-product-collage-product-{{ ai_gen_id }}">
+            <div class="ai-product-collage-product-image-{{ ai_gen_id }}">
+              ${imageHtml}
+            </div>
+            <div class="ai-product-collage-product-info-{{ ai_gen_id }}">
+              <h3 class="ai-product-collage-product-title-{{ ai_gen_id }}">${product.title}</h3>
+              <div class="ai-product-collage-product-price-{{ ai_gen_id }}">${this.formatMoney(product.price)}</div>
+              ${product.description ? `<div class="ai-product-collage-product-description-{{ ai_gen_id }}">${this.truncateText(product.description, 150)}</div>` : ''}
+              <a href="${product.url}" class="ai-product-collage-product-link-{{ ai_gen_id }}">View Product</a>
+            </div>
+          </div>
+        `;
+      }
+
+      renderEmptyProduct(productIndex) {
+        return `
+          <div class="ai-product-collage-empty-product-{{ ai_gen_id }}">
+            <div class="ai-product-collage-empty-product-title-{{ ai_gen_id }}">No Product Selected</div>
+            <div class="ai-product-collage-empty-product-text-{{ ai_gen_id }}">Add a product for image ${productIndex} in the theme editor</div>
+          </div>
+        `;
+      }
+
+      formatMoney(cents) {
+        return new Intl.NumberFormat('{{ localization.language.iso_code }}', {
+          style: 'currency',
+          currency: '{{ cart.currency.iso_code }}',
+        }).format(cents / 100);
+      }
+
+      truncateText(text, maxLength) {
+        if (text.length <= maxLength) return text;
+        return text.substring(0, maxLength) + '...';
+      }
+
+      closeModal() {
+        this.modal.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    }
+
+    customElements.define('product-collage-{{ ai_gen_id }}', ProductCollage{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product image collage",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "min": 150,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "label": "Image width",
+      "default": 250
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "min": 150,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "label": "Image height",
+      "default": 300
+    },
+    {
+      "type": "range",
+      "id": "image_gap",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap between images",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "container_padding",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Container padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Image border radius",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "scrollbar_color",
+      "label": "Scrollbar color",
+      "default": "#cccccc"
+    },
+    {
+      "type": "color",
+      "id": "plus_icon_bg_color",
+      "label": "Plus icon background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "plus_icon_color",
+      "label": "Plus icon color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Modal style"
+    },
+    {
+      "type": "color",
+      "id": "modal_bg_color",
+      "label": "Modal background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "modal_text_color",
+      "label": "Modal text color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "modal_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Modal border radius",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg_color",
+      "label": "Button hover background",
+      "default": "#333333"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Button border radius",
+      "default": 6
+    },
+    {
+      "type": "header",
+      "content": "Image 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Image"
+    },
+    {
+      "type": "product",
+      "id": "product_1",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Image 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Image"
+    },
+    {
+      "type": "product",
+      "id": "product_2",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Image 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_3",
+      "label": "Image"
+    },
+    {
+      "type": "product",
+      "id": "product_3",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Image 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_4",
+      "label": "Image"
+    },
+    {
+      "type": "product",
+      "id": "product_4",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Image 5"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_5",
+      "label": "Image"
+    },
+    {
+      "type": "product",
+      "id": "product_5",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Image 6"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_6",
+      "label": "Image"
+    },
+    {
+      "type": "product",
+      "id": "product_6",
+      "label": "Product"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product image collage"
+    }
+  ]
+}
+{% endschema %}

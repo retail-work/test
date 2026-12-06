@@ -1,0 +1,731 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+{{ 'template-collection.css' | asset_url | stylesheet_tag }}
+
+{% if section.settings.image_shape == 'blob' %}
+  {{ 'mask-blobs.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
+
+{%- if section.settings.enable_quick_add -%}
+  {{ 'quick-add.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'quick-add.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign vendor_handle = product.vendor | handleize
+  assign vendor_collection = collections[vendor_handle]
+
+  assign products_to_display = vendor_collection.all_products_count
+
+  if vendor_collection.all_products_count > section.settings.products_to_show
+    assign products_to_display = section.settings.products_to_show
+    assign more_in_collection = true
+  endif
+
+  assign columns_mobile_int = section.settings.columns_mobile | plus: 0
+
+  # Mobile: Bật slider ngang nếu swipe_on_mobile được bật
+  assign show_mobile_slider = false
+  if section.settings.swipe_on_mobile
+    assign show_mobile_slider = true
+  endif
+
+  assign show_desktop_slider = false
+  if section.settings.enable_desktop_slider and products_to_display > section.settings.columns_desktop
+    assign show_desktop_slider = true
+  endif
+
+  # Mobile: 2 cột cố định, rows_mobile hàng
+  # Tổng thẻ hiển thị trên mobile = rows_mobile × 2 (tính cả cover card)
+  assign mobile_rows = section.settings.rows_mobile | plus: 0
+  assign mobile_total_slots = mobile_rows | times: 2
+  # Vị trí nth-child cần ẩn = mobile_total_slots + 1
+  assign mobile_hide_from = mobile_total_slots | plus: 1
+
+  # Cover card: bật nếu ít nhất 1 trong 2 thiết lập được bật
+  assign show_cover_any = false
+  if section.settings.show_cover_desktop or section.settings.show_cover_mobile
+    assign show_cover_any = true
+  endif
+
+  # Tính toán tỷ lệ ảnh (aspect ratio) của cover card giống hệt product card để khớp tuyệt đối chiều cao
+  assign cover_ratio = 1
+  if section.settings.image_ratio == 'portrait'
+    assign cover_ratio = 0.8
+  elsif section.settings.image_ratio == 'adapt'
+    assign first_product = vendor_collection.products.first
+    if first_product and first_product.featured_media
+      assign cover_ratio = first_product.featured_media.aspect_ratio
+    else
+      assign cover_ratio = 1.5
+    endif
+  else
+    assign cover_ratio = 1
+  endif
+  if cover_ratio == 0 or cover_ratio == null
+    assign cover_ratio = 1
+  endif
+-%}
+
+<style>
+    /* Ẩn trên mobile, hiển thị trên desktop */
+  .only-desktop {
+    display: none;
+  }
+
+  @media screen and (min-width: 768px) {
+    .only-desktop {
+      display: inline-block;
+    }
+  }
+
+  /* Mobile: ẩn thẻ vượt quá số hàng được chọn (chỉ khi không dùng slider cuộn ngang) */
+  {% unless show_mobile_slider %}
+  @media screen and (max-width: 749px) {
+    #Slider-{{ section.id }} > .grid__item:nth-child(n + {{ mobile_hide_from }}) {
+      display: none !important;
+    }
+  }
+  {% endunless %}
+
+  /* Ẩn cover card trên mobile nếu tắt */
+  {% unless section.settings.show_cover_mobile %}
+  @media screen and (max-width: 749px) {
+    #Slide-{{ section.id }}-cover {
+      display: none !important;
+    }
+  }
+  {% endunless %}
+
+  /* Ẩn cover card trên desktop nếu tắt */
+  {% unless section.settings.show_cover_desktop %}
+  @media screen and (min-width: 750px) {
+    #Slide-{{ section.id }}-cover {
+      display: none !important;
+    }
+  }
+  {% endunless %}
+
+  /* Cover card chỉ cao bằng phần ẢNH của product card, không bị grid kéo giãn */
+  #Slide-{{ section.id }}-cover {
+    align-self: start;
+  }
+
+  /* Collection cover card — thẻ đầu tiên */
+  .collection-cover-card {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--card-corner-radius, 0);
+    text-decoration: none;
+    color: inherit;
+    width: 100%;
+    height: 0;
+    padding-bottom: var(--ratio-percent, 150%);
+    background-color: #111;
+  }
+
+  .collection-cover-card__image-wrapper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .collection-cover-card__image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    transition: transform 0.6s ease;
+  }
+
+  .collection-cover-card:hover .collection-cover-card__image-wrapper img {
+    transform: scale(1.04);
+  }
+
+  /* Gradient overlay từ dưới lên, đậm hơn ở 60% dưới */
+  .collection-cover-card__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(0,0,0,0.78) 0%,
+      rgba(0,0,0,0.30) 45%,
+      rgba(0,0,0,0) 70%
+    );
+    z-index: 1;
+  }
+
+  /* Nội dung — chỉ có quote + description */
+  .collection-cover-card__content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 1.8rem 1.4rem 1.6rem;
+    z-index: 2;
+    color: {{ section.settings.cover_text_color }};
+  }
+
+  /* Dấu nháy mở kiểu editorial */
+  .collection-cover-card__quote {
+    display: block;
+    font-size: 2rem;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    opacity: 0.9;
+    font-family: Georgia, serif;
+    letter-spacing: -0.02em;
+  }
+
+  .collection-cover-card__description {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: rgba(255,255,255,0.92);
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+    font-weight: 400;
+  }
+
+  /* Không có ảnh — dùng gradient tối */
+  .collection-cover-card--no-image {
+    background: linear-gradient(160deg, #1c1c1c 0%, #2a2a2a 100%);
+  }
+
+  @media screen and (max-width: 749px) {
+    {% if show_mobile_slider %}
+      /* Ép buộc thanh cuộn ngang hoạt động trên mobile */
+      #Slider-{{ section.id }}.slider--tablet {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        scroll-snap-type: x mandatory !important;
+        scroll-behavior: smooth !important;
+        -webkit-overflow-scrolling: touch !important;
+        margin-bottom: 1.5rem !important;
+        
+        /* Padding cách đều 2 cạnh màn hình */
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+        scroll-padding-left: 15px !important;
+        scroll-padding-right: 15px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        column-gap: 15px !important;
+      }
+      #Slider-{{ section.id }}.slider--tablet .grid__item {
+        flex-shrink: 0 !important;
+        scroll-snap-align: start !important;
+        padding-left: 0 !important;
+        {% if columns_mobile_int == 1 %}
+          width: 100% !important;
+        {% elsif columns_mobile_int == 3 %}
+          width: calc(33.33% - 10px) !important;
+        {% else %}
+          width: calc(50% - 7.5px) !important;
+        {% endif %}
+      }
+    {% endif %}
+  }
+</style>
+
+<div class="color-{{ section.settings.color_scheme }} isolate gradient">
+  <div class="collection section-{{ section.id }}-padding{% if section.settings.full_width %} collection--full-width{% endif %}">
+    <div
+      class="collection__title title-wrapper title-wrapper--no-top-margin page-width{% if show_mobile_slider %} title-wrapper--self-padded-tablet-down{% endif %}{% if show_desktop_slider %} collection__title--desktop-slider{% endif %} "
+      style="display: flex; justify-content: space-between;"
+    >
+     
+        <a
+          class="title underlined_hover {{ section.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+          href="/collections/{{ vendor_handle }}"
+          style="margin-bottom: 0 !important; align-self: center;"
+        >
+          {{ product.vendor }}
+        </a>
+     
+
+      {%- if section.settings.button_label != blank -%}
+        <a
+          href="/collections/{{ vendor_handle }}"
+          class="underlined_hover only-desktop"
+          style="
+            align-self: center;
+            border-radius: 0.5rem;
+            font-weight: 400;
+            line-height: 80%;
+            white-space: nowrap;
+            color: {{ section.settings.color_button }} !important;
+            padding: 1rem 1.7rem;
+            border-radius: .5rem;
+            text-decoration: none;
+          "
+        >
+          {{- section.settings.button_label | escape -}}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <slider-component class="slider-mobile-gutter{% if section.settings.full_width %} slider-component-full-width{% endif %}{% if show_mobile_slider == false %} page-width{% endif %}{% if show_desktop_slider == false and section.settings.full_width == false %} page-width-desktop{% endif %}{% if show_desktop_slider %} slider-component-desktop{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+      <ul
+  id="Slider-{{ section.id }}"
+  class="grid product-grid contains-card contains-card--product{% if settings.card_style == 'standard' %} contains-card--standard{% endif %} grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down{% if show_mobile_slider or show_desktop_slider %} slider{% if show_desktop_slider %} slider--desktop{% endif %}{% if show_mobile_slider %} slider--tablet{% endif %}{% endif %}"
+  role="list"
+  aria-label="{{ 'general.slider.name' | t }}"
+>
+  {%- liquid
+    assign products_to_show = section.settings.products_to_show
+    assign count = 0
+  -%}
+
+  {%- if vendor_collection != blank and vendor_collection.products_count > 0 -%}
+    {%- comment -%} ── Thẻ đầu tiên: Collection cover card ── {%- endcomment -%}
+    {%- if show_cover_any -%}
+      <li
+        id="Slide-{{ section.id }}-cover"
+        class="grid__item{% if show_mobile_slider or show_desktop_slider %} slider__slide{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+        {% if settings.animations_reveal_on_scroll %}
+          data-cascade
+          style="--animation-order: 0;"
+        {% endif %}
+      >
+        <a
+          href="/collections/{{ vendor_handle }}"
+          class="collection-cover-card{% unless vendor_collection.featured_image %} collection-cover-card--no-image{% endunless %}"
+          style="--ratio-percent: {{ 1 | divided_by: cover_ratio | times: 100 }}%;"
+          aria-label="{{ vendor_collection.title | escape }}"
+        >
+          {%- if vendor_collection.featured_image -%}
+            <div class="collection-cover-card__image-wrapper">
+              {%- assign img_url = vendor_collection.featured_image | image_url: width: 800 -%}
+              <img
+                src="{{ img_url }}"
+                alt="{{ vendor_collection.featured_image.alt | default: vendor_collection.title | escape }}"
+                loading="lazy"
+                width="{{ vendor_collection.featured_image.width }}"
+                height="{{ vendor_collection.featured_image.height }}"
+              >
+            </div>
+          {%- endif -%}
+          <div class="collection-cover-card__overlay"></div>
+          <div class="collection-cover-card__content">
+            {%- if vendor_collection.description != blank -%}
+              <span class="collection-cover-card__quote">““</span>
+              <p class="collection-cover-card__description">{{ vendor_collection.description | strip_html }}</p>
+            {%- endif -%}
+          </div>
+        </a>
+      </li>
+    {%- endif -%}
+
+    {%- for item in vendor_collection.products -%}
+      {%- if item.id != product.id and count < products_to_show -%}
+        <li
+          id="Slide-{{ section.id }}-{{ forloop.index }}"
+          class="grid__item{% if show_mobile_slider or show_desktop_slider %} slider__slide{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+          {% if settings.animations_reveal_on_scroll %}
+            data-cascade
+            style="--animation-order: {{ forloop.index }};"
+          {% endif %}
+        >
+          {% render 'card-product',
+            card_product: item,
+            media_aspect_ratio: section.settings.image_ratio,
+            image_shape: section.settings.image_shape,
+            show_secondary_image: section.settings.show_secondary_image,
+            show_vendor: section.settings.show_vendor,
+            show_rating: section.settings.show_rating,
+            show_quick_add: section.settings.enable_quick_add,
+            section_id: section.id,
+            show-custom-badge: true
+          %}
+        </li>
+        {%- assign count = count | plus: 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- else -%}
+    {% comment %} Nếu không tìm thấy collection theo vendor, hiện placeholder để không bị trống giao diện {% endcomment %}
+    {%- for i in (1..section.settings.columns_desktop) -%}
+      <li class="grid__item">
+        {%- assign placeholder_image = 'product-apparel-' | append: forloop.rindex -%}
+        {% render 'card-product', show_vendor: section.settings.show_vendor, placeholder_image: placeholder_image %}
+      </li>
+    {%- endfor -%}
+  {%- endif -%}
+</ul>
+    </slider-component>
+
+    {%- if section.settings.show_view_all and more_in_collection -%}
+      <div class="center collection__view-all{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+        <a
+          href="/collections/{{ vendor_handle }}"
+          class="{% if section.settings.view_all_style == 'link' %}link underlined-link{% elsif section.settings.view_all_style == 'solid' %}button{% else %}button button--secondary{% endif %}"
+          aria-label="{{ 'sections.featured_collection.view_all_label' | t: collection_name: vendor_collection.title }}"
+        >
+          {{ 'sections.featured_collection.view_all' | t }}
+        </a>
+      </div>
+    {%- endif -%}
+    {% if section.settings.image_shape == 'arch' %}
+      {% render 'mask-arch' %}
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Featured Vender",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+   
+    {
+      "type": "select",
+      "id": "heading_size",
+     
+      "options": [
+        {
+          "value": "h2",
+          "label": "t:sections.all.heading_size.options__1.label"
+        },
+        {
+          "value": "h1",
+          "label": "t:sections.all.heading_size.options__2.label"
+        },
+        {
+          "value": "h0",
+          "label": "t:sections.all.heading_size.options__3.label"
+        }
+      ],
+      "default": "h2",
+      "label": "t:sections.all.heading_size.label"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:sections.featured-collection.settings.description.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "t:sections.featured-collection.settings.show_description.label",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "description_style",
+      "label": "t:sections.featured-collection.settings.description_style.label",
+      "options": [
+        {
+          "value": "body",
+          "label": "t:sections.featured-collection.settings.description_style.options__1.label"
+        },
+        {
+          "value": "subtitle",
+          "label": "t:sections.featured-collection.settings.description_style.options__2.label"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:sections.featured-collection.settings.description_style.options__3.label"
+        }
+      ],
+      "default": "body"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 25,
+      "step": 1,
+      "default": 4,
+      "label": "t:sections.featured-collection.settings.products_to_show.label"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "label": "t:sections.featured-collection.settings.columns_desktop.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "t:sections.featured-collection.settings.full_width.label",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "default": true,
+      "label": "t:sections.featured-collection.settings.show_view_all.label"
+    },
+    {
+      "type": "select",
+      "id": "view_all_style",
+      "label": "t:sections.featured-collection.settings.view_all_style.label",
+      "options": [
+        {
+          "value": "link",
+          "label": "t:sections.featured-collection.settings.view_all_style.options__1.label"
+        },
+        {
+          "value": "outline",
+          "label": "t:sections.featured-collection.settings.view_all_style.options__2.label"
+        },
+        {
+          "value": "solid",
+          "label": "t:sections.featured-collection.settings.view_all_style.options__3.label"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_desktop_slider",
+      "label": "t:sections.featured-collection.settings.enable_desktop_slider.label",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "info": "t:sections.all.colors.has_cards_info",
+      "default": "background-1"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.featured-collection.settings.header.content"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:sections.featured-collection.settings.image_ratio.options__1.label"
+        },
+        {
+          "value": "portrait",
+          "label": "t:sections.featured-collection.settings.image_ratio.options__2.label"
+        },
+        {
+          "value": "square",
+          "label": "t:sections.featured-collection.settings.image_ratio.options__3.label"
+        }
+      ],
+      "default": "adapt",
+      "label": "t:sections.featured-collection.settings.image_ratio.label"
+    },
+    {
+      "type": "select",
+      "id": "image_shape",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:sections.all.image_shape.options__1.label"
+        },
+        {
+          "value": "arch",
+          "label": "t:sections.all.image_shape.options__2.label"
+        },
+        {
+          "value": "blob",
+          "label": "t:sections.all.image_shape.options__3.label"
+        },
+        {
+          "value": "chevronleft",
+          "label": "t:sections.all.image_shape.options__4.label"
+        },
+        {
+          "value": "chevronright",
+          "label": "t:sections.all.image_shape.options__5.label"
+        },
+        {
+          "value": "diamond",
+          "label": "t:sections.all.image_shape.options__6.label"
+        },
+        {
+          "value": "parallelogram",
+          "label": "t:sections.all.image_shape.options__7.label"
+        },
+        {
+          "value": "round",
+          "label": "t:sections.all.image_shape.options__8.label"
+        }
+      ],
+      "default": "default",
+      "label": "t:sections.all.image_shape.label",
+      "info": "t:sections.all.image_shape.info"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.rich-text.blocks.buttons.settings.button_label_1.label",
+      "info": "t:sections.rich-text.blocks.buttons.settings.button_label_1.info"
+    },
+    {
+      "type": "text",
+      "id": "color_button",
+      "label": "Color",
+      "info": "Set color for text",
+      "default": "#111"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "default": false,
+      "label": "t:sections.featured-collection.settings.show_secondary_image.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "default": false,
+      "label": "t:sections.featured-collection.settings.show_vendor.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "default": false,
+      "label": "t:sections.featured-collection.settings.show_rating.label",
+      "info": "t:sections.featured-collection.settings.show_rating.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "default": false,
+      "label": "t:sections.featured-collection.settings.enable_quick_buy.label"
+    },
+    {
+      "type": "header",
+      "content": "Collection Cover Card"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cover_desktop",
+      "label": "Hiển thị cover trên desktop",
+      "info": "Hiển thị thẻ ảnh cover collection ở màn hình lớn (≥ 750px).",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cover_mobile",
+      "label": "Hiển thị cover trên mobile",
+      "info": "Hiển thị thẻ ảnh cover collection trên mobile (< 750px).",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "cover_text_color",
+      "label": "Màu chữ trên ảnh cover",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.featured-collection.settings.header_mobile.content"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "default": "2",
+      "label": "t:sections.featured-collection.settings.columns_mobile.label",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:sections.featured-collection.settings.columns_mobile.options__1.label"
+        },
+        {
+          "value": "2",
+          "label": "t:sections.featured-collection.settings.columns_mobile.options__2.label"
+        },
+        {
+        "value": "3",
+        "label": "3 columns"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "rows_mobile",
+      "label": "Số hàng trên mobile (2 cột cố định)",
+      "info": "Tính cả thẻ ảnh collection đầu tiên. Ví dụ: 2 hàng = 4 thẻ (1 cover + 3 sản phẩm).",
+      "default": "2",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 hàng (2 thẻ)"
+        },
+        {
+          "value": "2",
+          "label": "2 hàng (4 thẻ)"
+        },
+        {
+          "value": "3",
+          "label": "3 hàng (6 thẻ)"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "swipe_on_mobile",
+      "default": false,
+      "label": "t:sections.featured-collection.settings.swipe_on_mobile.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Vender"
+    }
+  ]
+}
+{% endschema %}

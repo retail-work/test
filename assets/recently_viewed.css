@@ -1,0 +1,150 @@
+.product-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; 
+    width: 100%;
+    overflow: visible; 
+    white-space: normal; 
+    word-wrap: break-word; 
+    padding: 15px 0;
+}
+
+.product-info p {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    line-height: 1.2;
+    color: black;
+    text-decoration: none !important;
+}
+
+.vendor_text_1{
+  color: #696969 !important;
+}
+
+.recently-viewed-item a p {
+    text-decoration: none !important;
+    display: inline; 
+    border-bottom: none !important;
+}
+
+.recently-viewed-item a {
+    text-decoration: none !important;
+    border-bottom: none !important;
+    color: inherit;
+}
+
+/* Tắt hiệu ứng hover trên điện thoại */
+@media (hover: none) {
+    .recently-viewed-item:hover .recently-viewed-img {
+        transform: none !important;
+    }
+}
+
+/* 📌 Mobile */
+@media (max-width: 768px) {
+    #recently-viewed-list {
+        display: flex;
+        flex-wrap: wrap;
+        overflow-x: visible; 
+        scroll-snap-type: none;
+        column-gap: var(--grid-mobile-horizontal-spacing, 15px);
+        row-gap: var(--grid-mobile-vertical-spacing, 15px);
+        padding-left: 0 !important;
+        margin-left: 0 !important;
+    }
+
+    .recently-viewed-item {
+        flex: 0 0 calc(50% - var(--grid-mobile-horizontal-spacing, 15px) / 2);
+        max-width: calc(50% - var(--grid-mobile-horizontal-spacing, 15px) / 2);
+        scroll-snap-align: none;
+    }
+
+    /* 6 sản phẩm gồm 3 hàng và 2 cột (ẩn từ sản phẩm thứ 7) */
+    .recently-viewed-item:nth-child(n+7) {
+        display: none !important;
+    }
+    
+    .image-container {
+       width: 100%;
+       position: relative;
+        padding-top: 125%; 
+        overflow: hidden;
+       justify-content: center;
+       display: flex;
+    }
+     .recently-viewed-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+       width: 100%;
+       height: 100%;
+       object-fit: cover; 
+       justify-content: center;
+       image-rendering: crisp-edges; /* Tăng độ nét */
+      transition: transform 0.3s ease-in-out;
+      }
+}
+
+/* 📌 Desktop: Hiển thị tối đa 5 sản phẩm cùng lúc, có scroll ngang */
+@media (min-width: 900px) {
+    .recently-viewed-container {
+        overflow-x: auto; /* Kích hoạt scroll ngang */
+        white-space: nowrap; /* Ngăn sản phẩm xuống dòng */
+        max-width: 100%;
+        padding-bottom: 10px; /* Thêm khoảng cách dưới để dễ cuộn */
+    }
+
+    #recently-viewed-list {
+        display: flex;
+        flex-wrap: nowrap; /* Ngăn sản phẩm xuống dòng */
+        overflow-x: auto; /* Bật scroll ngang */
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .recently-viewed-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* Giữ ảnh không bị méo */
+      image-rendering: crisp-edges; /* Tăng độ nét */
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .recently-viewed-item {
+        flex: 0 0 calc(20% - 10px); /* Hiển thị tối đa 5 sản phẩm */
+        max-width: calc(20%);
+        height: auto;
+        scroll-snap-align: start;
+    }
+
+    .image-container {
+        width: 100vw/5;
+        position: relative;
+        padding-top: 125%; 
+        overflow: hidden;
+        max-height: 460px;
+        object-fit: cover; 
+        justify-content: center;
+        display: flex;
+    }
+}
+
+.secondary-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+
+.recently-viewed-item:hover .secondary-img {
+  opacity: 1;
+}
+
+.recently-viewed-item:hover .primary-img {
+  opacity: 0;
+}
+

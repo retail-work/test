@@ -1,0 +1,377 @@
+.container_pg {
+  padding: 0 !important;
+  display: flex;
+  justify-content: space-around;
+}
+
+.container {
+  display: flex;
+  flex-direction: row; /* Xếp theo chiều dọc */
+  justify-content: center;
+}
+
+/* Định dạng từng cột */
+.box1 {
+  flex: 1;
+}
+
+.box2 {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1.5;
+}
+
+.box3 {
+  flex: 1;
+}
+
+.custom-product-inventory {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  margin-top: 0 !important;
+}
+
+/* màn desktop */
+@media (min-width: 768px) {
+  .box3 {
+    flex-direction: column;
+    align-items: end;
+    width: 100%;
+  }
+
+  .box1 {
+    margin-right: 5rem;
+  }
+
+  .desktop-hidden {
+    display: none !important;
+  }
+
+  .custom-margin-0 {
+    margin: 0 !important;
+  }
+
+  .custom-h2 {
+    margin: 5rem 0 1.7rem 0 !important;
+  }
+}
+
+/* màn mobile */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column; /* Chuyển từ hàng ngang thành cột dọc */
+    overflow: hidden;
+    width:100vw;
+  }
+
+  .box1 {
+    width: 100%;
+    position: relative;
+    top: 10px;
+    display: none;
+  }
+
+  .box3 {
+    width: 100%;
+    position: relative;
+    top: 10px;
+  }
+
+  .box2 {
+    display: flex;
+    justify-content: center; /* Căn giữa nội dung bên trong */
+    align-items: center;
+  }
+
+  .custom-media-gallery {
+    max-width: 100%; /* Đảm bảo không vượt quá box2 */
+    width: auto; /* Điều chỉnh theo nội dung */
+  }
+  .box1 {
+    order: 2;
+  } /* Box1 đứng thứ 2 */
+  .box2 {
+    order: 1;
+  } /* Box2 lên đầu */
+  .box3 {
+    order: 3;
+  } /* Box3 đứng cuối */
+
+  .mobile-hidden {
+    display: none !important;
+  }
+
+  .custom-margin {
+    margin-top: 0 !important;
+  }
+
+  .custom-margin-0 {
+    margin: 0 !important;
+  }
+
+  .product-accordion-modal__content {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    max-width: 700px;
+    /* width: 100%; */
+    /* max-height: 50vh !important; */
+    position: relative;
+    display: flex;
+    z-index: 99999;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);   
+  }
+
+   /* .desktop-hidden {
+    display: block !important; 
+  } */
+
+  .custom-h2 {
+    margin: 0 0 1.7rem 0 !important; 
+  }
+  
+}
+
+.product-accordion-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6); /* Làm tối toàn màn hình */
+  z-index: 2147483647 !important; /* Giá trị z-index cao nhất tuyệt đối */
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+.product-accordion-modal__overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgb(255 255 255 / 20%);
+  z-index: 2147483647 !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Khi modal mở: Hạ toàn bộ z-index của Header xuống dưới Modal */
+body.modal-open .shopify-section-group-header-group,
+body.modal-open .section-header,
+body.modal-open sticky-header,
+body.modal-open .header-wrapper,
+body.modal-open header {
+  z-index: 1 !important;
+}
+
+.product-accordion-modal__content {
+    background: #fff;
+    padding: 3rem;
+    border-radius: 10px;
+    max-width: 750px;
+    width: 95%;
+    position: relative;
+    display: flex;
+    z-index: 99999;
+    max-height: 90vh;
+    box-shadow: 0 4px 15px #0000004d;
+}
+
+.product-accordion-modal__close-button {
+  position: absolute;
+  top: 5px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  font-size: 16px;
+  /* font-weight: bold; */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: black !important;
+  z-index: 10020; /* Đảm bảo nút X trên cùng */
+  /* transition: background 0.3s ease; */
+   background: white;
+}
+
+.product-accordion-modal__close-button svg {
+  fill: black !important;
+  stroke: black !important;
+  width: 15px;
+  height: 20px; 
+}
+
+ .close-btn {
+    color: black;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 8px;
+  }
+
+/* Khi modal mở */
+body.modal-open {
+  overflow: hidden;
+}
+
+.wishlist-share-row{
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between; 
+}
+
+.share-button-wrapper{
+  display: flex!important;
+}
+
+
+.shipping-policy-block{
+    border-radius: 0.5rem;
+    background: #F3F2F2;
+    padding: 1px 1.5rem;
+    margin: 1rem 0 0 0 !important;
+}
+
+.shipping-policy-text{
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.shipping-policy-link{
+    color: #999;
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 99%;
+    letter-spacing: -0.04375rem;
+    text-decoration-line: underline;
+    text-decoration-style: solid;
+    text-decoration-skip-ink: none;
+    text-decoration-thickness: 6%;
+    text-underline-offset: 16.5%;
+    text-underline-position: from-font;
+}
+
+/* Style for buy button and wishlist button inline row */
+.product-form__submit-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin-bottom: 10px !important;
+}
+
+.product-form__submit-row .product-form__submit {
+  flex: 1 !important;
+  margin: 0 !important;
+}
+
+.product-form__submit-row .wishlist-button-wrapper {
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Force wishlist button to be a square matching the submit button */
+.product-form__submit-row .wishlist-button-wrapper button,
+.product-form__submit-row .wishlist-button-wrapper a,
+.product-form__submit-row .wishlist-button-wrapper xb-wishlist-button,
+.product-form__submit-row .wishlist-button-wrapper .xb-wishlist-button,
+.product-form__submit-row .wishlist-button-wrapper [role="button"] {
+  background: rgba(255, 255, 255, 0.15) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border: none !important;
+  box-shadow: inset 0px 2px 5px rgba(0, 0, 0, 0.15), 0px 4px 10px rgba(0, 0, 0, 0.08) !important;
+  border-radius: 0.4rem !important;
+  width: 5rem !important;
+  height: 5rem !important;
+  min-width: 5rem !important;
+  min-height: 5rem !important;
+  max-width: 5rem !important;
+  max-height: 5rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #000000 !important;
+  cursor: pointer !important;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease !important;
+}
+
+.product-form__submit-row .wishlist-button-wrapper button:hover,
+.product-form__submit-row .wishlist-button-wrapper a:hover,
+.product-form__submit-row .wishlist-button-wrapper xb-wishlist-button:hover,
+.product-form__submit-row .wishlist-button-wrapper .xb-wishlist-button:hover {
+  background: rgba(255, 255, 255, 0.25) !important;
+  box-shadow: inset 0px 1px 3px rgba(0, 0, 0, 0.15), 0px 6px 15px rgba(0, 0, 0, 0.12) !important;
+  transform: scale(1.03) !important;
+}
+
+.product-form__submit-row .wishlist-button-wrapper .xb-wishlist-button__text {
+  display: none !important;
+}
+
+/* Center heart icon */
+.product-form__submit-row .wishlist-button-wrapper svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* --- Variant + Inventory split row --- */
+.variant-inventory-split-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  width: 100%;
+  margin: 0.5rem 0;
+}
+
+.variant-picker-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.inventory-status-col {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.product__inventory-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1.2rem;
+  white-space: nowrap;
+}
+
+/* Remove the old absolute positioning for inventory */
+.variant-inventory-split-row .custom-product-inventory {
+  position: static;
+}
+
+/* Remove legend/label margin inside the split row */
+.variant-inventory-split-row .form__label {
+  margin-bottom: 0.3rem;
+  font-size: 1.2rem;
+}
+
+/* Mobile adjustments */
+/* @media (max-width: 768px) {
+  .variant-inventory-split-row {
+    padding: 0 1.5rem;
+  }
+} */

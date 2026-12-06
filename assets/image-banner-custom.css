@@ -1,0 +1,70 @@
+.banner-event-text {
+  text-align: left !important;
+  z-index: 5 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: transparent !important;
+}
+
+.margin_0 {
+  margin: 0 !important;
+}
+
+@media screen and (min-width: 749px) {
+  .event-heading {
+    line-height: 80% !important;
+    margin: 0 !important;
+  }
+
+  .banner_box_custom {
+    position: relative;
+    height: fit-content;
+    text-align: center;
+    word-wrap: break-word;
+  }
+
+  .event-day {
+    margin-top: 130px;
+    margin-bottom: 15px;
+  }
+
+  .event-name {
+    margin-bottom:  15px ;
+    line-height: 100% !important;
+  }
+
+  .event-describe {
+    margin: 0 !important;
+    line-height: 100% !important;
+    max-width: 33% !important;
+  }
+}
+
+/* Optional: responsive fix for mobile */
+@media screen and (max-width: 749px) {
+  .banner__content {
+    position: relative !important;
+    padding: 2rem 1.5rem!important;
+  }
+
+  .event-heading {
+    line-height: 80% !important;
+    margin: 0 !important;
+  }
+
+  .event-day {
+    margin-top: 35px; 
+    margin-bottom: 8px; 
+  }
+
+  .event-name {
+    margin-bottom: 8px; 
+  }
+  
+  .event-describe {
+    margin: 0 !important;
+    line-height: 104% !important;
+    width: 60% !important;
+  } 
+}

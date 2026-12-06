@@ -1,0 +1,84 @@
+{% doc %}
+  @prompt
+    a marquee text similar to what I already have but with option to add multiple images scrolling. , it is not scrolling and animated, all images will be logo horizontally but now its cropped. , images work fine but no animation is happening. , nothing is moving right now, please fix that. 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-marquee-{{ ai_gen_id }} { display: block; width: {{ block.settings.desktop_width_percent }}%; max-width: 100%; overflow: hidden; background: {{ block.settings.background_color }}; color: {{ block.settings.text_color }}; border-top: {{ block.settings.border_thickness }}px solid {{ block.settings.border_color }}; border-bottom: {{ block.settings.border_thickness }}px solid {{ block.settings.border_color }}; }
+  .ai-marquee__viewport-{{ ai_gen_id }} { width: 100%; overflow: hidden; }
+  .ai-marquee__track-{{ ai_gen_id }} { display: flex; width: max-content; align-items: center; animation: ai-marquee-scroll-{{ ai_gen_id }} {{ block.settings.speed }}s linear infinite; }
+  .ai-marquee__group-{{ ai_gen_id }} { display: flex; flex: 0 0 auto; align-items: center; gap: {{ block.settings.item_gap }}px; padding: {{ block.settings.vertical_padding }}px {{ block.settings.item_gap | divided_by: 2 }}px; }
+  .ai-marquee__text-{{ ai_gen_id }} { display: inline-flex; flex: 0 0 auto; align-items: center; margin: 0; font-family: {{ block.settings.text_font.family }}; font-size: {{ block.settings.text_size }}px; font-weight: {{ block.settings.text_weight }}; letter-spacing: {{ block.settings.letter_spacing }}px; line-height: 1; white-space: nowrap; }
+  .ai-marquee__image-{{ ai_gen_id }} { display: block; width: auto; height: {{ block.settings.image_size }}px; max-width: {{ block.settings.max_image_width }}px; flex: 0 0 auto; object-fit: contain; object-position: center; border-radius: {{ block.settings.image_radius }}px; }
+  .ai-marquee__placeholder-{{ ai_gen_id }} { display: block; width: {{ block.settings.max_image_width }}px; height: {{ block.settings.image_size }}px; flex: 0 0 auto; color: {{ block.settings.placeholder_color }}; }
+  .ai-marquee__placeholder-{{ ai_gen_id }} svg { display: block; width: 100%; height: 100%; }
+  .ai-marquee-{{ ai_gen_id }}:hover .ai-marquee__track-{{ ai_gen_id }} { animation-play-state: paused; }
+  @keyframes ai-marquee-scroll-{{ ai_gen_id }} { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+  @media screen and (max-width: 749px) {
+    .ai-marquee__group-{{ ai_gen_id }} { gap: {{ block.settings.item_gap | times: 0.75 }}px; padding-left: {{ block.settings.item_gap | times: 0.375 }}px; padding-right: {{ block.settings.item_gap | times: 0.375 }}px; }
+    .ai-marquee__text-{{ ai_gen_id }} { font-size: {{ block.settings.text_size | times: 0.85 }}px; }
+    .ai-marquee__image-{{ ai_gen_id }} { height: {{ block.settings.image_size | times: 0.75 }}px; max-width: {{ block.settings.max_image_width | times: 0.75 }}px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ai-marquee__track-{{ ai_gen_id }} { animation-duration: {{ block.settings.speed | times: 2 }}s; }
+  }
+{% endstyle %}
+
+<ai-marquee-{{ ai_gen_id }} class="ai-marquee-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-marquee__viewport-{{ ai_gen_id }}" role="region" aria-label="{{ block.settings.accessibility_label | escape }}">
+    <div class="ai-marquee__track-{{ ai_gen_id }}">
+      {% for repetition in (1..2) %}
+        <div class="ai-marquee__group-{{ ai_gen_id }}" {% if repetition == 2 %}aria-hidden="true"{% endif %}>
+          {% for item in (1..6) %}
+            {% liquid
+              assign image_key = 'image_' | append: item
+              assign image = block.settings[image_key]
+            %}
+            {% if block.settings.marquee_text != blank %}<span class="ai-marquee__text-{{ ai_gen_id }}">{{ block.settings.marquee_text }}</span>{% endif %}
+            {% if image != blank %}<img class="ai-marquee__image-{{ ai_gen_id }}" src="{{ image | image_url: width: 600 }}" alt="{{ image.alt | escape }}" loading="lazy">{% elsif block.settings.show_placeholders %}<span class="ai-marquee__placeholder-{{ ai_gen_id }}" aria-hidden="true">{{ 'image' | placeholder_svg_tag }}</span>{% endif %}
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</ai-marquee-{{ ai_gen_id }}>
+
+{% schema %}
+{
+  "name": "Image marquee",
+  "settings": [
+    { "type": "text", "id": "marquee_text", "label": "Text", "default": "DEMO BRAND" },
+    { "type": "text", "id": "accessibility_label", "label": "Accessibility label", "default": "Featured logos" },
+    { "type": "header", "content": "Images" },
+    { "type": "image_picker", "id": "image_1", "label": "Image 1" },
+    { "type": "image_picker", "id": "image_2", "label": "Image 2" },
+    { "type": "image_picker", "id": "image_3", "label": "Image 3" },
+    { "type": "image_picker", "id": "image_4", "label": "Image 4" },
+    { "type": "image_picker", "id": "image_5", "label": "Image 5" },
+    { "type": "image_picker", "id": "image_6", "label": "Image 6" },
+    { "type": "checkbox", "id": "show_placeholders", "label": "Show empty image spots", "default": false },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "speed", "label": "Scroll duration", "min": 10, "max": 120, "step": 5, "unit": "s", "default": 35 },
+    { "type": "range", "id": "image_size", "label": "Logo height", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "max_image_width", "label": "Maximum logo width", "min": 40, "max": 240, "step": 10, "unit": "px", "default": 140 },
+    { "type": "range", "id": "item_gap", "label": "Space between items", "min": 8, "max": 80, "step": 4, "unit": "px", "default": 28 },
+    { "type": "range", "id": "vertical_padding", "label": "Vertical padding", "min": 8, "max": 50, "step": 2, "unit": "px", "default": 18 },
+    { "type": "range", "id": "image_radius", "label": "Image corner radius", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 0 },
+    { "type": "header", "content": "Style" },
+    { "type": "font_picker", "id": "text_font", "label": "Text font", "default": "sans_serif_n4" },
+    { "type": "range", "id": "text_size", "label": "Text size", "min": 12, "max": 48, "step": 2, "unit": "px", "default": 20 },
+    { "type": "select", "id": "text_weight", "label": "Text weight", "options": [{ "value": "400", "label": "Regular" }, { "value": "600", "label": "Semibold" }, { "value": "700", "label": "Bold" }], "default": "600" },
+    { "type": "range", "id": "letter_spacing", "label": "Letter spacing", "min": 0, "max": 8, "step": 1, "unit": "px", "default": 2 },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#000000" },
+    { "type": "color", "id": "placeholder_color", "label": "Placeholder", "default": "#D9D9D9" },
+    { "type": "color", "id": "border_color", "label": "Border", "default": "#000000" },
+    { "type": "range", "id": "border_thickness", "label": "Border thickness", "min": 0, "max": 4, "step": 1, "unit": "px", "default": 0 }
+  ],
+  "presets": [{ "name": "Image marquee" }],
+  "tag": null,
+  "class": "image-marquee-block"
+}
+{% endschema %}

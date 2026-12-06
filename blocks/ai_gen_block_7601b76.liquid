@@ -1,0 +1,687 @@
+{% doc %}
+  @prompt
+    generate a block as a button to submit request. have title and subtitle, with adjustable border with background color., the entire thing will act as a button, the whole thing with a button + background, add alignment: left, center, right , add width option for button
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-request-button-container-{{ ai_gen_id }} {
+    display: flex;
+    width: 100%;
+    {% case block.settings.alignment %}
+      {% when 'left' %}
+        justify-content: flex-start;
+      {% when 'center' %}
+        justify-content: center;
+      {% when 'right' %}
+        justify-content: flex-end;
+    {% endcase %}
+  }
+
+  .ai-request-button-{{ ai_gen_id }} {
+    display: inline-block;
+    {% if block.settings.width_type == 'fixed' %}
+      width: {{ block.settings.button_width }}px;
+    {% elsif block.settings.width_type == 'percentage' %}
+      width: {{ block.settings.button_width_percentage }}%;
+    {% else %}
+      max-width: {{ block.settings.max_width }}px;
+    {% endif %}
+    text-decoration: none;
+    color: inherit;
+    border: none;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .ai-request-button-inner-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: {{ block.settings.padding_vertical }}px {{ block.settings.padding_horizontal }}px;
+    background-color: {{ block.settings.background_color }};
+    border: {{ block.settings.border_thickness }}px solid {{ block.settings.border_color }};
+    border-radius: {{ block.settings.border_radius }}px;
+    transition: all 0.3s ease;
+    text-align: center;
+    min-height: {{ block.settings.min_height }}px;
+    box-shadow: 0 {{ block.settings.shadow_vertical }}px {{ block.settings.shadow_blur }}px rgba(0, 0, 0, {{ block.settings.shadow_opacity | divided_by: 100.0 }});
+    width: 100%;
+  }
+
+  .ai-request-button-{{ ai_gen_id }}:hover .ai-request-button-inner-{{ ai_gen_id }} {
+    background-color: {{ block.settings.hover_background_color }};
+    border-color: {{ block.settings.hover_border_color }};
+    transform: translateY(-{{ block.settings.hover_lift }}px);
+    box-shadow: 0 {{ block.settings.shadow_vertical | plus: block.settings.hover_lift }}px {{ block.settings.shadow_blur | plus: 4 }}px rgba(0, 0, 0, {{ block.settings.shadow_opacity | plus: 10 | divided_by: 100.0 }});
+  }
+
+  .ai-request-button-{{ ai_gen_id }}:focus {
+    outline: 2px solid {{ block.settings.focus_color }};
+    outline-offset: 2px;
+  }
+
+  .ai-request-button-{{ ai_gen_id }}:active .ai-request-button-inner-{{ ai_gen_id }} {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-request-button-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    font-weight: {{ block.settings.title_weight }};
+    color: {{ block.settings.title_color }};
+    margin: 0 0 {{ block.settings.title_spacing }}px 0;
+    line-height: 1.2;
+    transition: color 0.3s ease;
+  }
+
+  .ai-request-button-{{ ai_gen_id }}:hover .ai-request-button-title-{{ ai_gen_id }} {
+    color: {{ block.settings.hover_title_color }};
+  }
+
+  .ai-request-button-subtitle-{{ ai_gen_id }} {
+    font-size: {{ block.settings.subtitle_size }}px;
+    font-weight: {{ block.settings.subtitle_weight }};
+    color: {{ block.settings.subtitle_color }};
+    margin: 0;
+    line-height: 1.4;
+    transition: color 0.3s ease;
+  }
+
+  .ai-request-button-{{ ai_gen_id }}:hover .ai-request-button-subtitle-{{ ai_gen_id }} {
+    color: {{ block.settings.hover_subtitle_color }};
+  }
+
+  .ai-request-button-icon-{{ ai_gen_id }} {
+    margin-top: {{ block.settings.icon_spacing }}px;
+    color: {{ block.settings.icon_color }};
+    transition: all 0.3s ease;
+  }
+
+  .ai-request-button-{{ ai_gen_id }}:hover .ai-request-button-icon-{{ ai_gen_id }} {
+    color: {{ block.settings.hover_icon_color }};
+    transform: translateY(-2px);
+  }
+
+  .ai-request-button-icon-{{ ai_gen_id }} svg {
+    width: {{ block.settings.icon_size }}px;
+    height: {{ block.settings.icon_size }}px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-request-button-{{ ai_gen_id }} {
+      {% if block.settings.width_type == 'fixed' %}
+        width: {{ block.settings.button_width | times: 0.9 }}px;
+      {% elsif block.settings.width_type == 'percentage' %}
+        width: {{ block.settings.button_width_percentage }}%;
+      {% else %}
+        max-width: {{ block.settings.max_width | times: 0.9 }}px;
+      {% endif %}
+    }
+
+    .ai-request-button-inner-{{ ai_gen_id }} {
+      padding: {{ block.settings.padding_vertical | times: 0.8 }}px {{ block.settings.padding_horizontal | times: 0.8 }}px;
+      min-height: {{ block.settings.min_height | times: 0.8 }}px;
+    }
+
+    .ai-request-button-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size | times: 0.9 }}px;
+    }
+
+    .ai-request-button-subtitle-{{ ai_gen_id }} {
+      font-size: {{ block.settings.subtitle_size | times: 0.9 }}px;
+    }
+
+    .ai-request-button-icon-{{ ai_gen_id }} svg {
+      width: {{ block.settings.icon_size | times: 0.8 }}px;
+      height: {{ block.settings.icon_size | times: 0.8 }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-request-button-container-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <request-submit-button-{{ ai_gen_id }}
+    class="ai-request-button-{{ ai_gen_id }}"
+    {% if block.settings.button_link != blank %}
+      href="{{ block.settings.button_link }}"
+      {% if block.settings.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+      is="a"
+    {% else %}
+      role="button"
+      tabindex="0"
+    {% endif %}
+  >
+    <div class="ai-request-button-inner-{{ ai_gen_id }}">
+      {% if block.settings.title != blank %}
+        <h3 class="ai-request-button-title-{{ ai_gen_id }}">{{ block.settings.title }}</h3>
+      {% endif %}
+      
+      {% if block.settings.subtitle != blank %}
+        <p class="ai-request-button-subtitle-{{ ai_gen_id }}">{{ block.settings.subtitle }}</p>
+      {% endif %}
+      
+      {% if block.settings.show_icon %}
+        <div class="ai-request-button-icon-{{ ai_gen_id }}">
+          {% case block.settings.icon_type %}
+            {% when 'arrow_right' %}
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            {% when 'send' %}
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+            {% when 'submit' %}
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            {% when 'plus' %}
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+              </svg>
+            {% when 'external_link' %}
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+          {% endcase %}
+        </div>
+      {% endif %}
+    </div>
+  </request-submit-button-{{ ai_gen_id }}>
+</div>
+
+<script>
+  (function() {
+    class RequestSubmitButton{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        if (!this.hasAttribute('href')) {
+          this.addEventListener('click', this.handleClick.bind(this));
+          this.addEventListener('keydown', this.handleKeyDown.bind(this));
+        }
+      }
+
+      handleKeyDown(event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          this.handleClick(event);
+        }
+      }
+
+      handleClick(event) {
+        event.preventDefault();
+        this.submitRequest();
+      }
+
+      submitRequest() {
+        const inner = this.querySelector('.ai-request-button-inner-{{ ai_gen_id }}');
+        const title = this.querySelector('.ai-request-button-title-{{ ai_gen_id }}');
+        const subtitle = this.querySelector('.ai-request-button-subtitle-{{ ai_gen_id }}');
+        
+        const originalTitle = title ? title.textContent : '';
+        const originalSubtitle = subtitle ? subtitle.textContent : '';
+        
+        inner.style.opacity = '0.7';
+        inner.style.pointerEvents = 'none';
+        
+        if (title) title.textContent = 'Submitting...';
+        if (subtitle) subtitle.textContent = 'Please wait while we process your request.';
+        
+        setTimeout(() => {
+          if (title) title.textContent = 'Request Submitted!';
+          if (subtitle) subtitle.textContent = 'Thank you! We will get back to you soon.';
+          
+          setTimeout(() => {
+            if (title) title.textContent = originalTitle;
+            if (subtitle) subtitle.textContent = originalSubtitle;
+            inner.style.opacity = '1';
+            inner.style.pointerEvents = 'auto';
+          }, 3000);
+        }, 1500);
+      }
+    }
+
+    customElements.define('request-submit-button-{{ ai_gen_id }}', RequestSubmitButton{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Request submit button",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Button alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "width_type",
+      "label": "Width type",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto (max width)"
+        },
+        {
+          "value": "fixed",
+          "label": "Fixed width"
+        },
+        {
+          "value": "percentage",
+          "label": "Percentage width"
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 200,
+      "max": 600,
+      "step": 20,
+      "unit": "px",
+      "label": "Maximum width",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "button_width",
+      "min": 200,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "label": "Fixed width",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "button_width_percentage",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Percentage width",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Submit Request"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Click here to submit your request and we'll get back to you soon."
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_in_new_tab",
+      "label": "Open link in new tab",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Icon"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "Show icon",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "icon_type",
+      "label": "Icon type",
+      "options": [
+        {
+          "value": "submit",
+          "label": "Submit"
+        },
+        {
+          "value": "send",
+          "label": "Send"
+        },
+        {
+          "value": "arrow_right",
+          "label": "Arrow right"
+        },
+        {
+          "value": "plus",
+          "label": "Plus"
+        },
+        {
+          "value": "external_link",
+          "label": "External link"
+        }
+      ],
+      "default": "submit"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 16,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon size",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "icon_spacing",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon top spacing",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Button size"
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "min": 80,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Minimum height",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "padding_vertical",
+      "min": 16,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal",
+      "min": 16,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Horizontal padding",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Title style"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 16,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "label": "Title size",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "title_weight",
+      "label": "Title weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "hover_title_color",
+      "label": "Title hover color",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "range",
+      "id": "title_spacing",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Title bottom spacing",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Subtitle style"
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Subtitle size",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "subtitle_weight",
+      "label": "Subtitle weight",
+      "options": [
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "color",
+      "id": "hover_subtitle_color",
+      "label": "Subtitle hover color",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "header",
+      "content": "Icon colors"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "hover_icon_color",
+      "label": "Icon hover color",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#007bff"
+    },
+    {
+      "type": "color",
+      "id": "hover_background_color",
+      "label": "Hover background color",
+      "default": "#0056b3"
+    },
+    {
+      "type": "header",
+      "content": "Border"
+    },
+    {
+      "type": "range",
+      "id": "border_thickness",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Border thickness",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#007bff"
+    },
+    {
+      "type": "color",
+      "id": "hover_border_color",
+      "label": "Border hover color",
+      "default": "#0056b3"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Effects"
+    },
+    {
+      "type": "range",
+      "id": "hover_lift",
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "label": "Hover lift effect",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "shadow_vertical",
+      "min": 0,
+      "max": 12,
+      "step": 2,
+      "unit": "px",
+      "label": "Shadow vertical offset",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "shadow_blur",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Shadow blur",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "shadow_opacity",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "%",
+      "label": "Shadow opacity",
+      "default": 15
+    },
+    {
+      "type": "color",
+      "id": "focus_color",
+      "label": "Focus outline color",
+      "default": "#007bff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Request submit button"
+    }
+  ]
+}
+{% endschema %}

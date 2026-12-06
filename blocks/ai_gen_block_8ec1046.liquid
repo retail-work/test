@@ -1,0 +1,783 @@
+{% doc %}
+  @prompt
+    a heading with options to change fonts with a box below it as a search bar. Color Background of the section available. below it, has options for popular keyword, add fonts option: Helvetica Now Display, Inter, Playfair Display. Add text alignment: left, center, right
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-search-section-{{ ai_gen_id }} {
+    padding: {{ block.settings.section_padding_top }}px 20px {{ block.settings.section_padding_bottom }}px;
+    background-color: {{ block.settings.background_color }};
+    text-align: {{ block.settings.text_alignment }};
+  }
+
+  .ai-search-section__container-{{ ai_gen_id }} {
+    max-width: {{ block.settings.max_width }}px;
+    margin: 0 auto;
+  }
+
+  .ai-search-section__heading-{{ ai_gen_id }} {
+    {% case block.settings.heading_font %}
+      {% when 'helvetica_now_display' %}
+        font-family: "Helvetica Now Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      {% when 'inter' %}
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      {% when 'playfair_display' %}
+        font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+      {% else %}
+        font-family: {{ block.settings.heading_font.family }}, {{ block.settings.heading_font.fallback_families }};
+        font-weight: {{ block.settings.heading_font.weight }};
+    {% endcase %}
+    font-size: {{ block.settings.heading_size }}px;
+    color: {{ block.settings.heading_color }};
+    margin: 0 0 {{ block.settings.heading_margin_bottom }}px;
+    line-height: 1.2;
+    text-align: {{ block.settings.text_alignment }};
+  }
+
+  .ai-search-section__search-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    max-width: {{ block.settings.search_bar_width }}px;
+    {% if block.settings.text_alignment == 'left' %}
+      margin: 0 0 {{ block.settings.search_margin_bottom }}px;
+    {% elsif block.settings.text_alignment == 'right' %}
+      margin: 0 0 {{ block.settings.search_margin_bottom }}px auto;
+    {% else %}
+      margin: 0 auto {{ block.settings.search_margin_bottom }}px;
+    {% endif %}
+  }
+
+  .ai-search-section__search-form-{{ ai_gen_id }} {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .ai-search-section__search-input-{{ ai_gen_id }} {
+    width: 100%;
+    padding: {{ block.settings.search_padding_vertical }}px {{ block.settings.search_padding_horizontal }}px;
+    padding-right: 60px;
+    border: {{ block.settings.search_border_width }}px solid {{ block.settings.search_border_color }};
+    border-radius: {{ block.settings.search_border_radius }}px;
+    background-color: {{ block.settings.search_background_color }};
+    color: {{ block.settings.search_text_color }};
+    font-size: {{ block.settings.search_font_size }}px;
+    outline: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .ai-search-section__search-input-{{ ai_gen_id }}:focus {
+    border-color: {{ block.settings.search_focus_border_color }};
+    box-shadow: 0 0 0 3px {{ block.settings.search_focus_border_color }}33;
+  }
+
+  .ai-search-section__search-input-{{ ai_gen_id }}::placeholder {
+    color: {{ block.settings.search_placeholder_color }};
+  }
+
+  .ai-search-section__search-button-{{ ai_gen_id }} {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 8px;
+    cursor: pointer;
+    color: {{ block.settings.search_icon_color }};
+    transition: color 0.3s ease;
+  }
+
+  .ai-search-section__search-button-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.search_icon_hover_color }};
+  }
+
+  .ai-search-section__search-button-{{ ai_gen_id }} svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .ai-search-section__keywords-{{ ai_gen_id }} {
+    display: flex;
+    flex-wrap: wrap;
+    {% if block.settings.text_alignment == 'left' %}
+      justify-content: flex-start;
+    {% elsif block.settings.text_alignment == 'right' %}
+      justify-content: flex-end;
+    {% else %}
+      justify-content: center;
+    {% endif %}
+    gap: {{ block.settings.keyword_gap }}px;
+    margin-top: {{ block.settings.keywords_margin_top }}px;
+  }
+
+  .ai-search-section__keyword-label-{{ ai_gen_id }} {
+    font-size: {{ block.settings.keyword_label_size }}px;
+    color: {{ block.settings.keyword_label_color }};
+    margin-right: {{ block.settings.keyword_gap }}px;
+    font-weight: 500;
+  }
+
+  .ai-search-section__keyword-{{ ai_gen_id }} {
+    display: inline-block;
+    padding: {{ block.settings.keyword_padding_vertical }}px {{ block.settings.keyword_padding_horizontal }}px;
+    background-color: {{ block.settings.keyword_background_color }};
+    color: {{ block.settings.keyword_text_color }};
+    text-decoration: none;
+    border-radius: {{ block.settings.keyword_border_radius }}px;
+    font-size: {{ block.settings.keyword_font_size }}px;
+    border: {{ block.settings.keyword_border_width }}px solid {{ block.settings.keyword_border_color }};
+    transition: all 0.3s ease;
+  }
+
+  .ai-search-section__keyword-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.keyword_hover_background_color }};
+    color: {{ block.settings.keyword_hover_text_color }};
+    border-color: {{ block.settings.keyword_hover_border_color }};
+    transform: translateY(-2px);
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-search-section__heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size | times: 0.8 }}px;
+    }
+
+    .ai-search-section__search-wrapper-{{ ai_gen_id }} {
+      max-width: 100%;
+      margin-left: 0;
+      margin-right: 0;
+    }
+
+    .ai-search-section__keywords-{{ ai_gen_id }} {
+      justify-content: center;
+    }
+
+    .ai-search-section__keyword-label-{{ ai_gen_id }} {
+      width: 100%;
+      text-align: center;
+      margin-bottom: 10px;
+      margin-right: 0;
+    }
+  }
+{% endstyle %}
+
+<search-section-{{ ai_gen_id }}
+  class="ai-search-section-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-search-section__container-{{ ai_gen_id }}">
+    {% if block.settings.heading != blank %}
+      <h2 class="ai-search-section__heading-{{ ai_gen_id }}">
+        {{ block.settings.heading }}
+      </h2>
+    {% endif %}
+
+    <div class="ai-search-section__search-wrapper-{{ ai_gen_id }}">
+      <form
+        action="{{ routes.search_url }}"
+        method="get"
+        class="ai-search-section__search-form-{{ ai_gen_id }}"
+        role="search"
+      >
+        <input
+          type="search"
+          name="q"
+          class="ai-search-section__search-input-{{ ai_gen_id }}"
+          placeholder="{{ block.settings.search_placeholder }}"
+          value="{{ search.terms | escape }}"
+          aria-label="Search products"
+          autocomplete="off"
+        >
+        <input type="hidden" name="type" value="product">
+        <input type="hidden" name="options[prefix]" value="last">
+        <input type="hidden" name="options[unavailable_products]" value="hide">
+        <button
+          type="submit"
+          class="ai-search-section__search-button-{{ ai_gen_id }}"
+          aria-label="Search"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    {% assign has_keywords = false %}
+    {% for i in (1..6) %}
+      {% assign keyword_key = 'keyword_' | append: i %}
+      {% assign keyword_url_key = 'keyword_' | append: i | append: '_url' %}
+      {% if block.settings[keyword_key] != blank %}
+        {% assign has_keywords = true %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+
+    {% if has_keywords %}
+      <div class="ai-search-section__keywords-{{ ai_gen_id }}">
+        {% if block.settings.keyword_label != blank %}
+          <span class="ai-search-section__keyword-label-{{ ai_gen_id }}">
+            {{ block.settings.keyword_label }}
+          </span>
+        {% endif %}
+
+        {% for i in (1..6) %}
+          {% assign keyword_key = 'keyword_' | append: i %}
+          {% assign keyword_url_key = 'keyword_' | append: i | append: '_url' %}
+          {% assign keyword = block.settings[keyword_key] %}
+          {% assign keyword_url = block.settings[keyword_url_key] %}
+
+          {% if keyword != blank %}
+            {% if keyword_url != blank %}
+              <a
+                href="{{ keyword_url }}"
+                class="ai-search-section__keyword-{{ ai_gen_id }}"
+              >
+                {{ keyword }}
+              </a>
+            {% else %}
+              <a
+                href="{{ routes.search_url }}?q={{ keyword | url_encode }}"
+                class="ai-search-section__keyword-{{ ai_gen_id }}"
+              >
+                {{ keyword }}
+              </a>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</search-section-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class SearchSection{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.searchForm = this.querySelector('.ai-search-section__search-form-{{ ai_gen_id }}');
+        this.searchInput = this.querySelector('.ai-search-section__search-input-{{ ai_gen_id }}');
+        this.keywordLinks = this.querySelectorAll('.ai-search-section__keyword-{{ ai_gen_id }}');
+
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        this.keywordLinks.forEach((link) => {
+          link.addEventListener('click', (event) => {
+            const href = link.getAttribute('href');
+            if (href && href.includes('?q=')) {
+              event.preventDefault();
+              const searchTerm = decodeURIComponent(href.split('?q=')[1]);
+              this.searchInput.value = searchTerm;
+              this.searchForm.submit();
+            }
+          });
+        });
+
+        this.searchInput.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            this.searchForm.submit();
+          }
+        });
+      }
+    }
+
+    customElements.define('search-section-{{ ai_gen_id }}', SearchSection{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Search section",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 600,
+      "max": 1200,
+      "step": 50,
+      "unit": "px",
+      "label": "Maximum width",
+      "default": 800
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading text",
+      "default": "Search our products"
+    },
+    {
+      "type": "select",
+      "id": "heading_font",
+      "label": "Heading font",
+      "options": [
+        {
+          "value": "helvetica_now_display",
+          "label": "Helvetica Now Display"
+        },
+        {
+          "value": "inter",
+          "label": "Inter"
+        },
+        {
+          "value": "playfair_display",
+          "label": "Playfair Display"
+        }
+      ],
+      "default": "helvetica_now_display"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading size",
+      "default": 36
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_bottom",
+      "min": 10,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading bottom margin",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Search bar"
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Placeholder text",
+      "default": "Search for products..."
+    },
+    {
+      "type": "range",
+      "id": "search_bar_width",
+      "min": 300,
+      "max": 800,
+      "step": 50,
+      "unit": "px",
+      "label": "Search bar width",
+      "default": 500
+    },
+    {
+      "type": "range",
+      "id": "search_padding_vertical",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "search_padding_horizontal",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Horizontal padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "search_border_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "search_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "search_font_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "search_margin_bottom",
+      "min": 20,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom margin",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Search bar colors"
+    },
+    {
+      "type": "color",
+      "id": "search_background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "search_text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "search_placeholder_color",
+      "label": "Placeholder color",
+      "default": "#999999"
+    },
+    {
+      "type": "color",
+      "id": "search_border_color",
+      "label": "Border color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "color",
+      "id": "search_focus_border_color",
+      "label": "Focus border color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "search_icon_color",
+      "label": "Search icon color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "search_icon_hover_color",
+      "label": "Search icon hover color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Popular keywords"
+    },
+    {
+      "type": "text",
+      "id": "keyword_label",
+      "label": "Keywords label",
+      "default": "Popular searches:"
+    },
+    {
+      "type": "range",
+      "id": "keyword_label_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Label font size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "keyword_label_color",
+      "label": "Label color",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "keywords_margin_top",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Top margin",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "keyword_gap",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap between keywords",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Keyword 1"
+    },
+    {
+      "type": "text",
+      "id": "keyword_1",
+      "label": "Keyword text"
+    },
+    {
+      "type": "url",
+      "id": "keyword_1_url",
+      "label": "Custom URL"
+    },
+    {
+      "type": "header",
+      "content": "Keyword 2"
+    },
+    {
+      "type": "text",
+      "id": "keyword_2",
+      "label": "Keyword text"
+    },
+    {
+      "type": "url",
+      "id": "keyword_2_url",
+      "label": "Custom URL"
+    },
+    {
+      "type": "header",
+      "content": "Keyword 3"
+    },
+    {
+      "type": "text",
+      "id": "keyword_3",
+      "label": "Keyword text"
+    },
+    {
+      "type": "url",
+      "id": "keyword_3_url",
+      "label": "Custom URL"
+    },
+    {
+      "type": "header",
+      "content": "Keyword 4"
+    },
+    {
+      "type": "text",
+      "id": "keyword_4",
+      "label": "Keyword text"
+    },
+    {
+      "type": "url",
+      "id": "keyword_4_url",
+      "label": "Custom URL"
+    },
+    {
+      "type": "header",
+      "content": "Keyword 5"
+    },
+    {
+      "type": "text",
+      "id": "keyword_5",
+      "label": "Keyword text"
+    },
+    {
+      "type": "url",
+      "id": "keyword_5_url",
+      "label": "Custom URL"
+    },
+    {
+      "type": "header",
+      "content": "Keyword 6"
+    },
+    {
+      "type": "text",
+      "id": "keyword_6",
+      "label": "Keyword text"
+    },
+    {
+      "type": "url",
+      "id": "keyword_6_url",
+      "label": "Custom URL"
+    },
+    {
+      "type": "header",
+      "content": "Keyword style"
+    },
+    {
+      "type": "range",
+      "id": "keyword_font_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "keyword_padding_vertical",
+      "min": 4,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "keyword_padding_horizontal",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Horizontal padding",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "keyword_border_radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "keyword_border_width",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Keyword colors"
+    },
+    {
+      "type": "color",
+      "id": "keyword_background_color",
+      "label": "Background color",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "keyword_text_color",
+      "label": "Text color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "keyword_border_color",
+      "label": "Border color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "color",
+      "id": "keyword_hover_background_color",
+      "label": "Hover background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "keyword_hover_text_color",
+      "label": "Hover text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "keyword_hover_border_color",
+      "label": "Hover border color",
+      "default": "#000000"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Search section"
+    }
+  ]
+}
+{% endschema %}

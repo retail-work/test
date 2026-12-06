@@ -1,0 +1,472 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+{{ 'section-related-products.css' | asset_url | stylesheet_tag }}
+
+{% if section.settings.image_shape == 'blob' %}
+  {{ 'mask-blobs.css' | asset_url | stylesheet_tag }}
+{% endif %}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .related-products {
+    overflow: hidden !important;
+  }
+
+  /* Ẩn bộ nút slider mặc định trên màn hình lớn */
+  .related-products .slider-buttons {
+    display: none !important;
+  }
+
+  @media screen and (max-width: 989px) {
+    .related-products slider-component {
+      position: relative;
+      display: block;
+      overflow: visible !important;
+    }
+
+    .related-products .slider-buttons {
+      display: block !important;
+      position: static !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+    }
+
+    .related-products .slider-counter {
+      display: none !important;
+    }
+
+    .related-products .slider-button--prev,
+    .related-products .slider-button--next {
+      position: absolute !important;
+      top: 40% !important;
+      transform: translateY(-50%) !important;
+      z-index: 15 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      width: 54px !important;
+      height: 70px !important;
+      color: #000 !important;
+      opacity: 0.8;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0 !important;
+    }
+
+    .related-products .slider-button--prev {
+      left: -1rem !important;
+    }
+
+    .related-products .slider-button--next {
+      right: -1rem !important;
+    }
+
+    .related-products .slider-button--prev:hover,
+    .related-products .slider-button--next:hover {
+      opacity: 1;
+    }
+
+    /* Mũi tên to rõ nét hơn */
+    .related-products .slider-button--prev svg,
+    .related-products .slider-button--next svg {
+      width: auto !important;
+      height: 38px !important;
+    }
+
+    /* Reset xoay mũi tên do Dawn mặc định xoay -90deg/90deg */
+    .related-products .slider-button--prev .icon-prev-chevron,
+    .related-products .slider-button--next .icon-next-chevron {
+      transform: none !important;
+    }
+    .related-products .slider-button--prev:not([disabled]):hover .icon-prev-chevron,
+    .related-products .slider-button--next:not([disabled]):hover .icon-next-chevron {
+      transform: scale(1.1) !important;
+    }
+
+    /* Ẩn nút đi khi ở đầu trang (Prev) hoặc cuối trang (Next) */
+    .related-products .slider-button--prev[disabled],
+    .related-products .slider-button--next[disabled] {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none;
+    }
+
+    /* Cách đều 2 cạnh màn hình và hiển thị đúng 2 sản phẩm (0% bị lồi sản phẩm trước/sau nhờ đồng bộ padding với gap) */
+    .related-products .slider {
+      padding-left: {{ section.settings.mobile_grid_gap }}px !important;
+      padding-right: {{ section.settings.mobile_grid_gap }}px !important;
+      scroll-padding-left: {{ section.settings.mobile_grid_gap }}px !important;
+      scroll-padding-right: {{ section.settings.mobile_grid_gap }}px !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+
+    /* Tùy chỉnh khoảng cách (gap) giữa các ảnh sản phẩm trên mobile */
+    .related-products .grid {
+      column-gap: {{ section.settings.mobile_grid_gap }}px !important;
+    }
+    .related-products .grid__item {
+      width: calc(50% - {{ section.settings.mobile_grid_gap }}px / 2) !important;
+      padding-left: 0 !important;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  # ==========================================
+  # 1. THỰC HIỆN LOGIC TÌM VÀ ĐẾM SẢN PHẨM TRƯỚC
+  # ==========================================
+  assign limit = section.settings.products_to_show | default: 8
+
+  # Lấy Gender từ Metaobject (truy cập vào base_target_gender)
+  assign gender_entry = product.metafields.custom.target_gender.value
+  assign current_gender = gender_entry.base_target_gender | default: '' | upcase
+
+  # Fallback gender từ tag
+  if current_gender == ''
+    for tag in product.tags
+      assign t = tag | upcase
+      if t contains 'UNI' or t contains 'MEN' or t contains 'WOMEN'
+        assign current_gender = t
+        break
+      endif
+    endfor
+  endif
+
+  # Khởi tạo biến đếm
+  assign count = 0
+-%}
+
+{%- capture related_items_html -%}
+  {%- for item in collections.all.products limit: 4000 -%}
+    {%- liquid
+      # Bỏ qua các sản phẩm không hiển thị
+      if item.available == false or item.published_at == blank
+        continue
+      endif
+
+      assign skip = false
+      if item.id == product.id
+        assign skip = true
+      endif
+      
+      # Bỏ qua nếu cùng vendor
+      if item.vendor == product.vendor
+        assign skip = true
+      endif
+      
+      # Phải cùng Product Type
+      if item.type != product.type
+        assign skip = true
+      endif
+
+      if skip == true
+        continue
+      endif
+
+      # Lấy Gender của sản phẩm đang được quét
+      assign item_gender_entry = item.metafields.custom.target_gender.value
+      assign item_gender = item_gender_entry.base_target_gender | default: '' | upcase
+
+      assign is_match = false
+      if current_gender == 'UNI' or item_gender == 'UNI' or current_gender == item_gender or current_gender == '' or item_gender == ''
+        assign is_match = true
+      endif
+    -%}
+
+    {%- if is_match -%}
+      <li
+        id="Slide-{{ section.id }}-{{ count | plus: 1 }}"
+        class="grid__item slider__slide"
+      >
+        {% render 'card-product',
+          card_product: item,
+          media_aspect_ratio: section.settings.image_ratio,
+          image_shape: section.settings.image_shape,
+          show_secondary_image: section.settings.show_secondary_image,
+          show_vendor: section.settings.show_vendor,
+          show_rating: section.settings.show_rating,
+          show-custom-badge: true
+        %}
+      </li>
+      {%- assign count = count | plus: 1 -%}
+      {%- if count >= limit -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if count > 0 -%}
+  <div class="color-{{ section.settings.color_scheme }} gradient no-js-hidden">
+    <div class="related-products section-{{ section.id }}-padding isolate custom-padding">
+      <h2 class="related-products__heading {{ section.settings.heading_size }} page-width">
+        {{ section.settings.heading | upcase }}
+      </h2>
+      <slider-component class="slider-mobile-gutter">
+        <ul
+          id="Slider-{{ section.id }}"
+          class="grid product-grid contains-card contains-card--product{% if settings.card_style == 'standard' %} contains-card--standard{% endif %} grid--{{ section.settings.columns_desktop }}-col-desktop grid--2-col-tablet-down slider slider--tablet"
+          role="list"
+          style="margin: 0 1.5rem;"
+        >
+          {{ related_items_html }}
+        </ul>
+
+        <div class="slider-buttons no-js-hidden">
+          <button
+            type="button"
+            class="slider-button slider-button--prev"
+            name="previous"
+            aria-label="{{ 'general.slider.previous_slide' | t }}"
+            aria-controls="Slider-{{ section.id }}"
+            data-step="2"
+          >
+            <svg viewBox="0 0 16 32" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-prev-chevron">
+              <path d="M13 2L3 16L13 30"></path>
+            </svg>
+          </button>
+          <div class="slider-counter caption">
+            <span class="slider-counter--current">1</span>
+            <span aria-hidden="true"> / </span>
+            <span class="slider-counter--total">{{ count }}</span>
+          </div>
+          <button
+            type="button"
+            class="slider-button slider-button--next"
+            name="next"
+            aria-label="{{ 'general.slider.next_slide' | t }}"
+            aria-controls="Slider-{{ section.id }}"
+            data-step="2"
+          >
+            <svg viewBox="0 0 16 32" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-next-chevron">
+              <path d="M3 2L13 16L3 30"></path>
+            </svg>
+          </button>
+        </div>
+      </slider-component>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.related-products.name",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.related-products.settings.paragraph__1.content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "default": "You may also like",
+      "label": "t:sections.related-products.settings.heading.label"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "h2",
+          "label": "t:sections.all.heading_size.options__1.label"
+        },
+        {
+          "value": "h1",
+          "label": "t:sections.all.heading_size.options__2.label"
+        },
+        {
+          "value": "h0",
+          "label": "t:sections.all.heading_size.options__3.label"
+        }
+      ],
+      "default": "h1",
+      "label": "t:sections.all.heading_size.label"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 4,
+      "label": "t:sections.related-products.settings.products_to_show.label"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "label": "t:sections.related-products.settings.columns_desktop.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "info": "t:sections.image-banner.settings.color_scheme.info",
+      "default": "background-1"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.related-products.settings.header__2.content"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:sections.related-products.settings.image_ratio.options__1.label"
+        },
+        {
+          "value": "portrait",
+          "label": "t:sections.related-products.settings.image_ratio.options__2.label"
+        },
+        {
+          "value": "square",
+          "label": "t:sections.related-products.settings.image_ratio.options__3.label"
+        }
+      ],
+      "default": "adapt",
+      "label": "t:sections.related-products.settings.image_ratio.label"
+    },
+    {
+      "type": "select",
+      "id": "image_shape",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:sections.all.image_shape.options__1.label"
+        },
+        {
+          "value": "arch",
+          "label": "t:sections.all.image_shape.options__2.label"
+        },
+        {
+          "value": "blob",
+          "label": "t:sections.all.image_shape.options__3.label"
+        },
+        {
+          "value": "chevronleft",
+          "label": "t:sections.all.image_shape.options__4.label"
+        },
+        {
+          "value": "chevronright",
+          "label": "t:sections.all.image_shape.options__5.label"
+        },
+        {
+          "value": "diamond",
+          "label": "t:sections.all.image_shape.options__6.label"
+        },
+        {
+          "value": "parallelogram",
+          "label": "t:sections.all.image_shape.options__7.label"
+        },
+        {
+          "value": "round",
+          "label": "t:sections.all.image_shape.options__8.label"
+        }
+      ],
+      "default": "default",
+      "label": "t:sections.all.image_shape.label",
+      "info": "t:sections.all.image_shape.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "default": false,
+      "label": "t:sections.related-products.settings.show_secondary_image.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "default": false,
+      "label": "t:sections.related-products.settings.show_vendor.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "default": false,
+      "label": "t:sections.related-products.settings.show_rating.label",
+      "info": "t:sections.related-products.settings.show_rating.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.related-products.settings.header_mobile.content"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "default": "2",
+      "label": "t:sections.related-products.settings.columns_mobile.label",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:sections.related-products.settings.columns_mobile.options__1.label"
+        },
+        {
+          "value": "2",
+          "label": "t:sections.related-products.settings.columns_mobile.options__2.label"
+        },
+        {
+          "value": "3",
+          "label": "3 columns"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "mobile_grid_gap",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Mobile Grid Gap (Khoảng cách giữa các ảnh trên mobile)",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ]
+}
+{% endschema %} 

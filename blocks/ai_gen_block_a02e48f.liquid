@@ -1,0 +1,446 @@
+{% doc %}
+  @prompt
+    generate a text block with fonts option: Inter, Helvetica Now Display and Playfair Display. font size options, colors. Lines for between text as table options. Margins top, bottom and width of the page , remove the color blue for links, add fonts option please, add table option for text content
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-text-block-{{ ai_gen_id }} {
+    width: 100%;
+    max-width: {{ block.settings.content_width }}%;
+    margin: {{ block.settings.margin_top }}px auto {{ block.settings.margin_bottom }}px;
+    padding: 0 20px;
+  }
+
+  .ai-text-content-{{ ai_gen_id }} {
+    {% case block.settings.font_family %}
+      {% when 'inter' %}
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      {% when 'helvetica_now_display' %}
+        font-family: 'Helvetica Now Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      {% when 'playfair_display' %}
+        font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      {% else %}
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    {% endcase %}
+    font-size: {{ block.settings.font_size }}px;
+    line-height: {{ block.settings.line_height }};
+    color: {{ block.settings.text_color }};
+    text-align: {{ block.settings.text_alignment }};
+  }
+
+  .ai-text-content-{{ ai_gen_id }} p {
+    margin: 0 0 {{ block.settings.paragraph_spacing }}px;
+  }
+
+  .ai-text-content-{{ ai_gen_id }} p:last-child {
+    margin-bottom: 0;
+  }
+
+  .ai-text-content-{{ ai_gen_id }} a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .ai-text-content-{{ ai_gen_id }} a:hover {
+    text-decoration: none;
+  }
+
+  .ai-text-content-{{ ai_gen_id }} table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: {{ block.settings.table_margin }}px 0;
+    {% if block.settings.table_border_style != 'none' %}
+      border: {{ block.settings.table_border_width }}px {{ block.settings.table_border_style }} {{ block.settings.table_border_color }};
+    {% endif %}
+  }
+
+  .ai-text-content-{{ ai_gen_id }} th,
+  .ai-text-content-{{ ai_gen_id }} td {
+    padding: {{ block.settings.table_cell_padding }}px;
+    text-align: {{ block.settings.table_text_alignment }};
+    {% if block.settings.table_border_style != 'none' %}
+      border: {{ block.settings.table_border_width }}px {{ block.settings.table_border_style }} {{ block.settings.table_border_color }};
+    {% endif %}
+  }
+
+  .ai-text-content-{{ ai_gen_id }} th {
+    background-color: {{ block.settings.table_header_bg_color }};
+    color: {{ block.settings.table_header_text_color }};
+    font-weight: 600;
+  }
+
+  .ai-text-content-{{ ai_gen_id }} tr:nth-child(even) td {
+    {% if block.settings.table_striped %}
+      background-color: {{ block.settings.table_stripe_color }};
+    {% endif %}
+  }
+
+  .ai-text-content-{{ ai_gen_id }} tr:hover td {
+    {% if block.settings.table_hover_effect %}
+      background-color: {{ block.settings.table_hover_color }};
+    {% endif %}
+  }
+
+  {% if block.settings.show_divider_lines %}
+    .ai-text-content-{{ ai_gen_id }} p:not(:last-child) {
+      border-bottom: {{ block.settings.divider_thickness }}px {{ block.settings.divider_style }} {{ block.settings.divider_color }};
+      padding-bottom: {{ block.settings.divider_spacing }}px;
+      margin-bottom: {{ block.settings.divider_spacing }}px;
+    }
+  {% endif %}
+
+  @media screen and (max-width: 749px) {
+    .ai-text-block-{{ ai_gen_id }} {
+      margin: {{ block.settings.margin_top | times: 0.7 }}px auto {{ block.settings.margin_bottom | times: 0.7 }}px;
+      padding: 0 16px;
+    }
+
+    .ai-text-content-{{ ai_gen_id }} {
+      font-size: {{ block.settings.font_size | times: 0.9 }}px;
+    }
+
+    .ai-text-content-{{ ai_gen_id }} table {
+      font-size: {{ block.settings.font_size | times: 0.8 }}px;
+    }
+
+    .ai-text-content-{{ ai_gen_id }} th,
+    .ai-text-content-{{ ai_gen_id }} td {
+      padding: {{ block.settings.table_cell_padding | times: 0.7 }}px;
+    }
+  }
+{% endstyle %}
+
+{% comment %} <div class="ai-text-block-{{ ai_gen_id }}" {{ block.shopify_attributes }}> {% endcomment %}
+ <div class="page-width" style="margin-left: 1.5rem; padding-bottom: 1rem">
+  {% if block.settings.text_content != blank %}
+    <div class="ai-text-content-{{ ai_gen_id }}">
+      {{ block.settings.text_content }}
+    </div>
+  {% else %}
+    <div class="ai-text-content-{{ ai_gen_id }}">
+      <p>Add your text content here. You can customize the font, size, colors, and layout using the block settings.</p>
+      <p>You can also add tables using HTML table tags, and they will be styled according to your table settings.</p>
+    </div>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Custom text block",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "richtext",
+      "id": "text_content",
+      "label": "Text content",
+      "default": "<p>Add your custom text content here. You can format it with multiple paragraphs and basic HTML styling.</p><p>This is a second paragraph to demonstrate the divider lines feature.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "font_family",
+      "label": "Font family",
+      "options": [
+        {
+          "value": "inter",
+          "label": "Inter"
+        },
+        {
+          "value": "helvetica_now_display",
+          "label": "Helvetica Now Display"
+        },
+        {
+          "value": "playfair_display",
+          "label": "Playfair Display"
+        }
+      ],
+      "default": "inter"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 12,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "line_height",
+      "min": 1,
+      "max": 2,
+      "step": 0.1,
+      "label": "Line height",
+      "default": 1.5
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        },
+        {
+          "value": "justify",
+          "label": "Justify"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Table styling"
+    },
+    {
+      "type": "select",
+      "id": "table_border_style",
+      "label": "Table border style",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "dashed",
+          "label": "Dashed"
+        },
+        {
+          "value": "dotted",
+          "label": "Dotted"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "range",
+      "id": "table_border_width",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "label": "Table border width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "table_border_color",
+      "label": "Table border color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "range",
+      "id": "table_cell_padding",
+      "min": 5,
+      "max": 25,
+      "step": 5,
+      "unit": "px",
+      "label": "Table cell padding",
+      "default": 10
+    },
+    {
+      "type": "select",
+      "id": "table_text_alignment",
+      "label": "Table text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "table_margin",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Table margin",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "table_header_bg_color",
+      "label": "Table header background",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "table_header_text_color",
+      "label": "Table header text color",
+      "default": "#000000"
+    },
+    {
+      "type": "checkbox",
+      "id": "table_striped",
+      "label": "Striped table rows",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "table_stripe_color",
+      "label": "Table stripe color",
+      "default": "#f9f9f9"
+    },
+    {
+      "type": "checkbox",
+      "id": "table_hover_effect",
+      "label": "Table row hover effect",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "table_hover_color",
+      "label": "Table hover color",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "header",
+      "content": "Divider lines"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_divider_lines",
+      "label": "Show divider lines between paragraphs",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "divider_style",
+      "label": "Divider style",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "dashed",
+          "label": "Dashed"
+        },
+        {
+          "value": "dotted",
+          "label": "Dotted"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "range",
+      "id": "divider_thickness",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "label": "Divider thickness",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "range",
+      "id": "divider_spacing",
+      "min": 5,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "label": "Divider spacing",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "paragraph_spacing",
+      "min": 5,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "label": "Paragraph spacing",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Top margin",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom margin",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Content width",
+      "default": 100
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom text block"
+    }
+  ]
+}
+{% endschema %}

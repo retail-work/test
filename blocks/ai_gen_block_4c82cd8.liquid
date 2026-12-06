@@ -1,0 +1,412 @@
+{% doc %}
+  @prompt
+    i need a section for term and privacy policy under the footer. Keep the style and customizable options same as the above footer. , i need to be able to change spacing top bottom right left. © 2026 Demo Store. needs a separate space to insert. Font is Helvetica Now Display. I am not sure if Terms and Privacy Policy will be linked to my policy from the site, so please insert a place to connect them to my PRIVAY POLICY menu. , copyright text and policy links are not aligned on the same line. , still not aligned on the same line - horizontal. 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-policy-links-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    padding: {{ block.settings.padding_top }}px {{ block.settings.padding_right }}px {{ block.settings.padding_bottom }}px {{ block.settings.padding_left }}px;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-policy-links-container-{{ ai_gen_id }} {
+    max-width: {{ settings.page_width }}px;
+    margin: 0 auto;
+  }
+
+  .ai-policy-links-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: {{ block.settings.alignment }};
+    align-items: center;
+    gap: {{ block.settings.link_spacing }}px;
+    flex-wrap: nowrap;
+  }
+
+  .ai-policy-copyright-{{ ai_gen_id }} {
+    color: {{ block.settings.copyright_color }};
+    font-size: {{ block.settings.copyright_size }}px;
+    font-family: {{ block.settings.copyright_font.family }}, {{ block.settings.copyright_font.fallback_families }};
+    font-weight: {{ block.settings.copyright_font.weight }};
+    font-style: {{ block.settings.copyright_font.style }};
+    margin: 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .ai-policy-links-list-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.link_spacing }}px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    line-height: 1;
+  }
+
+  .ai-policy-link-item-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    line-height: 1;
+  }
+
+  .ai-policy-link-{{ ai_gen_id }} {
+    color: {{ block.settings.link_color }};
+    text-decoration: {{ block.settings.link_decoration }};
+    font-size: {{ block.settings.link_size }}px;
+    font-family: {{ block.settings.link_font.family }}, {{ block.settings.link_font.fallback_families }};
+    font-weight: {{ block.settings.link_font.weight }};
+    font-style: {{ block.settings.link_font.style }};
+    transition: color 0.3s ease;
+    white-space: nowrap;
+    line-height: 1;
+    display: inline-block;
+  }
+
+  .ai-policy-link-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.link_hover_color }};
+  }
+
+  .ai-policy-separator-{{ ai_gen_id }} {
+    color: {{ block.settings.separator_color }};
+    font-size: {{ block.settings.link_size }}px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-policy-links-{{ ai_gen_id }} {
+      padding: {{ block.settings.mobile_padding_top }}px {{ block.settings.mobile_padding_right }}px {{ block.settings.mobile_padding_bottom }}px {{ block.settings.mobile_padding_left }}px;
+    }
+
+    .ai-policy-links-wrapper-{{ ai_gen_id }} {
+      justify-content: {{ block.settings.mobile_alignment }};
+      flex-wrap: wrap;
+    }
+
+    .ai-policy-copyright-{{ ai_gen_id }} {
+      font-size: {{ block.settings.copyright_size | times: 0.9 }}px;
+    }
+
+    .ai-policy-link-{{ ai_gen_id }} {
+      font-size: {{ block.settings.link_size | times: 0.9 }}px;
+    }
+  }
+{% endstyle %}
+
+<policy-links-{{ ai_gen_id }} class="ai-policy-links-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-policy-links-container-{{ ai_gen_id }}">
+    <div class="ai-policy-links-wrapper-{{ ai_gen_id }}">
+      {% if block.settings.copyright_text != blank %}
+        <a href="{{ routes.root_url }}" class="ai-policy-link-{{ ai_gen_id }}">
+                {{ block.settings.copyright_text }}
+              </a>
+      {% endif %}
+
+      <ul class="ai-policy-links-list-{{ ai_gen_id }}">
+        {% if block.settings.menu != blank %}
+          {% for link in block.settings.menu.links %}
+            {% if forloop.first == false and block.settings.show_separator %}
+              <li class="ai-policy-separator-{{ ai_gen_id }}" aria-hidden="true">{{ block.settings.separator_text }}</li>
+            {% endif %}
+            <li class="ai-policy-link-item-{{ ai_gen_id }}">
+              <a href="{{ link.url }}" class="ai-policy-link-{{ ai_gen_id }}">
+                {{ link.title }}
+              </a>
+            </li>
+          {% endfor %}
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</policy-links-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class PolicyLinks{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+    }
+    customElements.define('policy-links-{{ ai_gen_id }}', PolicyLinks{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Policy links",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Copyright"
+    },
+    {
+      "type": "text",
+      "id": "copyright_text",
+      "label": "Copyright text",
+      "default": "© 2026 Demo Store"
+    },
+    {
+      "type": "range",
+      "id": "copyright_size",
+      "label": "Copyright size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "font_picker",
+      "id": "copyright_font",
+      "label": "Copyright font",
+      "default": "helvetica_n4"
+    },
+    {
+      "type": "color",
+      "id": "copyright_color",
+      "label": "Copyright color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Policy links"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "info": "Select your policy menu (e.g., PRIVACY POLICY menu)"
+    },
+    {
+      "type": "range",
+      "id": "link_size",
+      "label": "Link size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "font_picker",
+      "id": "link_font",
+      "label": "Link font",
+      "default": "helvetica_n4"
+    },
+    {
+      "type": "select",
+      "id": "link_decoration",
+      "label": "Link decoration",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "underline",
+          "label": "Underline"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Link color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "link_hover_color",
+      "label": "Link hover color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Separator"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_separator",
+      "label": "Show separator",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "separator_text",
+      "label": "Separator text",
+      "default": "|"
+    },
+    {
+      "type": "color",
+      "id": "separator_color",
+      "label": "Separator color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Desktop alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "mobile_alignment",
+      "label": "Mobile alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "link_spacing",
+      "label": "Link spacing",
+      "min": 4,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Desktop spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_left",
+      "label": "Left",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_right",
+      "label": "Right",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Mobile spacing"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_left",
+      "label": "Left",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_right",
+      "label": "Right",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Policy links"
+    }
+  ]
+}
+{% endschema %}

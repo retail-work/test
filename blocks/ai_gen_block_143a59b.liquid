@@ -1,0 +1,551 @@
+{% doc %}
+  @prompt
+    generate a marque section that can add up to 4 text slots with fonts options such as Inter, Helvetica Now Display and Playfair Display (Regular, Bold and Italic). It is animated, going from right to left and/or flashing options. The section dimension width and height can be customized as well. The color background of the section can be changed with options for gradient, add an option to add our store logo between text slots. have more animation speed options, gradients background do not work.
+{% enddoc %}
+
+ 
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% style %}
+  .ai-marquee-container-{{ ai_gen_id }} {
+    width: {{ block.settings.section_width }}%;
+    height: {{ block.settings.section_height }}px;
+    overflow: hidden;
+    position: relative;
+    {% if block.settings.use_gradient %}
+      background: {{ block.settings.background_gradient }};
+    {% else %}
+      background-color: {{ block.settings.background_color }};
+    {% endif %}
+  }
+
+  .ai-marquee-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    width: max-content;
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+
+  .ai-marquee-content-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 0; 
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .ai-marquee-text-{{ ai_gen_id }} {
+    font-size: {{ block.settings.font_size }}px;
+    color: {{ block.settings.text_color }};
+    margin: 0 {{ block.settings.text_spacing | divided_by: 2 }}px;
+    padding: 0;
+  }
+
+  .ai-marquee-logo-{{ ai_gen_id }} {
+    height: {{ block.settings.logo_height }}px;
+    width: auto;
+    object-fit: contain;
+    margin: 0 {{ block.settings.text_spacing | divided_by: 2 }}px;
+    padding: 0;
+  }
+
+  {% if block.settings.animation_type == 'scroll' %}
+  .ai-marquee-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    animation: ai-marquee-scroll-{{ ai_gen_id }} {{ block.settings.animation_speed }}s linear infinite;
+    transform: translateZ(0); 
+  }
+
+  @keyframes ai-marquee-scroll-{{ ai_gen_id }} {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .ai-marquee-container-{{ ai_gen_id }}:hover .ai-marquee-wrapper-{{ ai_gen_id }} {
+    animation-play-state: paused;
+  }
+
+  {% elsif block.settings.animation_type == 'flash' %}
+    .ai-marquee-text-{{ ai_gen_id }},
+    .ai-marquee-logo-{{ ai_gen_id }} {
+      animation: ai-marquee-flash-{{ ai_gen_id }} {{ block.settings.animation_speed }}s ease-in-out infinite;
+    }
+
+    @keyframes ai-marquee-flash-{{ ai_gen_id }} {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.3;
+      }
+    }
+  {% endif %}
+
+  @media screen and (max-width: 749px) {
+    .ai-marquee-container-{{ ai_gen_id }} {
+      height: {{ block.settings.section_height | times: 0.7 }}px;
+    }
+
+    .ai-marquee-text-{{ ai_gen_id }} {
+      font-size: {{ block.settings.font_size | times: 0.8 }}px;
+    }
+
+    .ai-marquee-logo-{{ ai_gen_id }} {
+      height: {{ block.settings.logo_height | times: 0.7 }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-marquee-container-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+{% if block.settings.section_link != blank %}
+    <a href="{{ block.settings.section_link }}" class="ai-marquee-full-link none_underlined-link">
+  {% endif %}
+  <div class="ai-marquee-wrapper-{{ ai_gen_id }}">
+  {% for i in (1..3) %}
+    <div class="ai-marquee-content-{{ ai_gen_id }}" aria-hidden="{% if i > 1 %}true{% endif %}">
+      {% for j in (1..4) %}
+        {% liquid
+          assign text_key = 'text_' | append: j
+          assign font_key = 'font_' | append: j
+          assign font_style_key = 'font_style_' | append: j
+          assign show_logo_key = 'show_logo_' | append: j
+          assign text_value = block.settings[text_key]
+          assign font_value = block.settings[font_key]
+          assign font_style_value = block.settings[font_style_key]
+          assign show_logo_value = block.settings[show_logo_key]
+        %}
+
+        {% if text_value != blank %}
+          <span
+            class="ai-marquee-text-{{ ai_gen_id }}"
+            style="
+              {% if font_value == 'inter' %}font-family: Inter, sans-serif;
+              {% elsif font_value == 'helvetica' %}font-family: Helvetica, Arial, sans-serif;
+              {% elsif font_value == 'playfair' %}font-family: 'Playfair Display', Georgia, serif;
+              {% endif %}
+              {% if font_style_value == 'bold' %}font-weight: 700;
+              {% elsif font_style_value == 'italic' %}font-style: italic;
+              {% elsif font_style_value == 'bold_italic' %}font-weight: 700; font-style: italic;
+              {% else %}font-weight: 400;
+              {% endif %}
+            "
+          >
+            {{ text_value }}
+          </span>
+
+          {% if show_logo_value and block.settings.logo != blank %}
+            <img
+              src="{{ block.settings.logo | image_url: height: block.settings.logo_height }}"
+              alt="{{ shop.name }}"
+              class="ai-marquee-logo-{{ ai_gen_id }}"
+              loading="lazy"
+              height="{{ block.settings.logo_height }}"
+            >
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>
+  {% if block.settings.section_link != blank %}
+    </a>
+  {% endif %}
+</div>
+
+
+
+{% schema %}
+{
+  "name": "Marquee text",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Dimensions"
+    },
+    {
+      "type": "range",
+      "id": "section_width",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Width",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "section_height",
+      "min": 50,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "label": "Height",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_gradient",
+      "label": "Use gradient background",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "animation_type",
+      "label": "Animation type",
+      "options": [
+        {
+          "value": "scroll",
+          "label": "Scroll"
+        },
+        {
+          "value": "flash",
+          "label": "Flash"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "scroll"
+    },
+    {
+      "type": "range",
+      "id": "animation_speed",
+      "min": 2,
+      "max": 100,
+      "step": 2,
+      "unit": "s",
+      "label": "Animation speed",
+      "default": 20
+    },
+    {
+      "type": "url",
+      "id": "section_link",
+      "label": "Link URL",
+      "info": "If set, the entire marquee will be clickable."
+    },
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "min": 20,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Logo height",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Text style"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 12,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Font size",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "text_spacing",
+      "min": 10,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Text spacing",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Text slot 1"
+    },
+    {
+      "type": "text",
+      "id": "text_1",
+      "label": "Text",
+      "default": "Welcome to our store"
+    },
+    {
+      "type": "select",
+      "id": "font_1",
+      "label": "Font family",
+      "options": [
+        {
+          "value": "inter",
+          "label": "Inter"
+        },
+        {
+          "value": "helvetica",
+          "label": "Helvetica Now Display"
+        },
+        {
+          "value": "playfair",
+          "label": "Playfair Display"
+        }
+      ],
+      "default": "inter"
+    },
+    {
+      "type": "select",
+      "id": "font_style_1",
+      "label": "Font style",
+      "options": [
+        {
+          "value": "regular",
+          "label": "Regular"
+        },
+        {
+          "value": "bold",
+          "label": "Bold"
+        },
+        {
+          "value": "italic",
+          "label": "Italic"
+        },
+        {
+          "value": "bold_italic",
+          "label": "Bold Italic"
+        }
+      ],
+      "default": "regular"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_logo_1",
+      "label": "Show logo after text",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Text slot 2"
+    },
+    {
+      "type": "text",
+      "id": "text_2",
+      "label": "Text",
+      "default": "Free shipping on orders over $50"
+    },
+    {
+      "type": "select",
+      "id": "font_2",
+      "label": "Font family",
+      "options": [
+        {
+          "value": "inter",
+          "label": "Inter"
+        },
+        {
+          "value": "helvetica",
+          "label": "Helvetica Now Display"
+        },
+        {
+          "value": "playfair",
+          "label": "Playfair Display"
+        }
+      ],
+      "default": "inter"
+    },
+    {
+      "type": "select",
+      "id": "font_style_2",
+      "label": "Font style",
+      "options": [
+        {
+          "value": "regular",
+          "label": "Regular"
+        },
+        {
+          "value": "bold",
+          "label": "Bold"
+        },
+        {
+          "value": "italic",
+          "label": "Italic"
+        },
+        {
+          "value": "bold_italic",
+          "label": "Bold Italic"
+        }
+      ],
+      "default": "regular"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_logo_2",
+      "label": "Show logo after text",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Text slot 3"
+    },
+    {
+      "type": "text",
+      "id": "text_3",
+      "label": "Text",
+      "default": "New arrivals every week"
+    },
+    {
+      "type": "select",
+      "id": "font_3",
+      "label": "Font family",
+      "options": [
+        {
+          "value": "inter",
+          "label": "Inter"
+        },
+        {
+          "value": "helvetica",
+          "label": "Helvetica Now Display"
+        },
+        {
+          "value": "playfair",
+          "label": "Playfair Display"
+        }
+      ],
+      "default": "inter"
+    },
+    {
+      "type": "select",
+      "id": "font_style_3",
+      "label": "Font style",
+      "options": [
+        {
+          "value": "regular",
+          "label": "Regular"
+        },
+        {
+          "value": "bold",
+          "label": "Bold"
+        },
+        {
+          "value": "italic",
+          "label": "Italic"
+        },
+        {
+          "value": "bold_italic",
+          "label": "Bold Italic"
+        }
+      ],
+      "default": "regular"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_logo_3",
+      "label": "Show logo after text",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Text slot 4"
+    },
+    {
+      "type": "text",
+      "id": "text_4",
+      "label": "Text",
+      "default": "Shop the latest trends"
+    },
+    {
+      "type": "select",
+      "id": "font_4",
+      "label": "Font family",
+      "options": [
+        {
+          "value": "inter",
+          "label": "Inter"
+        },
+        {
+          "value": "helvetica",
+          "label": "Helvetica Now Display"
+        },
+        {
+          "value": "playfair",
+          "label": "Playfair Display"
+        }
+      ],
+      "default": "inter"
+    },
+    {
+      "type": "select",
+      "id": "font_style_4",
+      "label": "Font style",
+      "options": [
+        {
+          "value": "regular",
+          "label": "Regular"
+        },
+        {
+          "value": "bold",
+          "label": "Bold"
+        },
+        {
+          "value": "italic",
+          "label": "Italic"
+        },
+        {
+          "value": "bold_italic",
+          "label": "Bold Italic"
+        }
+      ],
+      "default": "regular"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_logo_4",
+      "label": "Show logo after text",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Marquee text"
+    }
+  ]
+}
+{% endschema %}
+

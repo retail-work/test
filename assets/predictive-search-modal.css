@@ -1,0 +1,707 @@
+.predictive-search-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 10vh;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.2s;
+}
+
+.predictive-search-modal-overlay.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.predictive-search-modal__container {
+  background: #ffffff;
+  border-radius: 1.6rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+  width: 780px;
+  max-width: 90%;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(-20px);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.predictive-search-modal-overlay.is-active .predictive-search-modal__container {
+  transform: translateY(0);
+}
+
+@media screen and (max-width: 749px) {
+  .predictive-search-modal-overlay {
+    padding-top: 0;
+    align-items: stretch;
+  }
+  .predictive-search-modal__container {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    border-radius: 0;
+    transform: translateY(20px);
+  }
+}
+
+.predictive-search-modal__header {
+  display: flex;
+  align-items: center;
+  padding: 1.6rem 2.4rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  gap: 1.6rem;
+}
+
+.predictive-search-modal__search-wrapper {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  background: #f4f4f4;
+  border-radius: 99px;
+  padding: 0 1.6rem;
+  gap: 1rem;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.predictive-search-modal__search-wrapper:focus-within {
+  background: #ffffff;
+  border-color: #000000;
+  box-shadow: 0 0 0 1px #000000;
+}
+
+.predictive-search-modal__search-wrapper svg {
+  width: 2rem;
+  height: 2rem;
+  color: #888;
+  flex-shrink: 0;
+}
+
+.predictive-search-modal__search-wrapper input {
+  border: none;
+  background: transparent;
+  outline: none !important;
+  box-shadow: none !important;
+  width: 100%;
+  height: 4.8rem;
+  font-size: 1.5rem;
+  color: #000;
+  font-family: inherit;
+}
+
+.predictive-search-modal__search-wrapper input:focus,
+.predictive-search-modal__search-wrapper input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+#PredictiveSearchClose {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0.8rem;
+  color: #444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+#PredictiveSearchClose:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #000;
+}
+
+.predictive-search-modal__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2.4rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.predictive-search-section {
+  margin-bottom: 3.2rem;
+}
+
+.predictive-search-section:last-child {
+  margin-bottom: 0;
+}
+
+.predictive-search-section__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.6rem;
+}
+
+.predictive-search-section__title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #000000;
+  margin: 0;
+}
+
+.predictive-search-clear {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 1.2rem;
+  text-decoration: underline;
+  color: #666;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.predictive-search-clear:hover {
+  color: #000;
+}
+
+.predictive-search-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6rem;
+}
+
+@media screen and (max-width: 989px) {
+  .predictive-search-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .predictive-search-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.2rem;
+  }
+}
+
+.predictive-search-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 1.2rem;
+  background: transparent;
+  border: none;
+  overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: none;
+}
+
+.predictive-search-card:hover {
+  transform: scale(1.03);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.predictive-search-card__media {
+  position: relative;
+  padding-bottom: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+.predictive-search-card__media img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.predictive-search-card__info {
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.predictive-search-card__vendor {
+  font-size: 1rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.1em !important;
+  color: #666 !important;
+  margin-bottom: 0.2rem !important;
+  display: block !important;
+}
+
+.predictive-search-card__title {
+  font-size: 1.2rem !important;
+  font-weight: 500;
+  color: #000;
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.3 !important;
+}
+
+.predictive-search-card__price {
+  font-size: 1.2rem;
+  color: #555;
+  font-weight: 500;
+}
+
+/* Skeleton Loading */
+.predictive-search-skeleton {
+  max-height: 100px;
+  min-height: 60px;
+  overflow: hidden;
+  display: block;
+  opacity: 0.7;
+  animation: pulse-opacity 1.5s infinite ease-in-out;
+  padding: 1rem 0;
+  transition: opacity 0.2s ease-in-out;
+  width: 100% !important;
+}
+
+.predictive-search-skeleton .predictive-search-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 2rem !important;
+  width: 100% !important;
+}
+
+@media screen and (max-width: 989px) {
+  .predictive-search-skeleton .predictive-search-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 2rem !important;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .predictive-search-skeleton .predictive-search-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 2rem !important;
+  }
+}
+
+.predictive-search-card-skeleton {
+  display: flex !important;
+  align-items: center !important;
+  gap: 1rem !important;
+  background: #f4f4f4;
+  border-radius: 0.8rem;
+  padding: 0.8rem;
+  height: 6.4rem;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.predictive-search-card-skeleton__media {
+  width: 4rem;
+  height: 4rem;
+  background: #e9e9e9;
+  border-radius: 0.6rem;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.predictive-search-card-skeleton__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.predictive-search-card-skeleton__line {
+  height: 1rem;
+  background: #e9e9e9;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.predictive-search-card-skeleton__line.title-line {
+  width: 80%;
+}
+
+.predictive-search-card-skeleton__line.price-line {
+  width: 45%;
+}
+
+.predictive-search-card-skeleton__media::after,
+.predictive-search-card-skeleton__line::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes pulse-opacity {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.9; }
+}
+
+/* Override native predictive search results styling to fit our custom grids */
+#PredictiveSearchSuggestions {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+#PredictiveSearchSuggestions .predictive-search {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+#PredictiveSearchSuggestions .predictive-search__results-groups-wrapper {
+  flex-direction: column !important;
+  display: flex !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+#PredictiveSearchSuggestions .predictive-search__results-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 2rem !important;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+@media screen and (max-width: 989px) {
+  #PredictiveSearchSuggestions .predictive-search__results-list {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 2rem !important;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  #PredictiveSearchSuggestions .predictive-search__results-list {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 2rem !important;
+  }
+}
+
+#PredictiveSearchSuggestions .predictive-search__list-item {
+  display: flex !important;
+  align-items: stretch !important;
+}
+
+#PredictiveSearchSuggestions .predictive-search__item {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: 100% !important;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 1.2rem;
+  background: linear-gradient(180deg, #fbfbfb 0%, #f5f5f5 100%);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.9), 0 2px 4px rgba(0, 0, 0, 0.02);
+  padding: 0;
+}
+
+#PredictiveSearchSuggestions .predictive-search__item:hover {
+  transform: scale(1.03);
+  border-color: rgba(0, 0, 0, 0.15);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.9), 0 6px 12px rgba(0, 0, 0, 0.08);
+}
+
+#PredictiveSearchSuggestions .predictive-search__item--link-with-thumbnail {
+  grid-template-columns: 1fr !important;
+  gap: 0 !important;
+}
+
+#PredictiveSearchSuggestions .predictive-search__image {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 3 / 4 !important;
+  object-fit: cover !important;
+}
+
+#PredictiveSearchSuggestions .predictive-search__item-content {
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: flex-start !important;
+  text-align: left !important;
+  width: 100%;
+}
+
+#PredictiveSearchSuggestions .predictive-search__item-heading {
+  font-size: 1.2rem !important;
+  font-weight: 500;
+  color: #000;
+  margin: 0 0 0.2rem 0 !important;
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.3 !important;
+  width: 100%;
+}
+
+#PredictiveSearchSuggestions .predictive-search__item-vendor {
+  font-size: 1rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.1em !important;
+  color: #666 !important;
+  margin-bottom: 0.2rem !important;
+  display: block !important;
+}
+
+#PredictiveSearchSuggestions .price {
+  font-size: 1.2rem;
+  color: #555;
+  font-weight: 500;
+}
+
+/* Hide queries, collections, pages, articles from search results to only show products */
+#PredictiveSearchSuggestions .predictive-search__result-group--suggestions,
+#PredictiveSearchSuggestions .predictive-search__pages-wrapper {
+  display: none !important;
+}
+
+.predictive-search-no-results {
+  text-align: center;
+  padding: 4.8rem 0;
+}
+
+.predictive-search-no-results h3 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-bottom: 0.8rem;
+  color: #000;
+}
+
+.predictive-search-no-results p {
+  font-size: 1.3rem;
+  color: #666;
+  margin: 0;
+}
+
+/* Hide Shopify native loading spinner in suggestion markup */
+#PredictiveSearchSuggestions .predictive-search__loading-state {
+  display: none !important;
+}
+
+/* Make sure 'Search for' term buttons and parent sections are clickable */
+.predictive-search__search-for-button,
+.predictive-search__item--term {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+/* Mobile Optimization Overrides */
+@media screen and (max-width: 749px) {
+  /* Premium Native Slide-Up Transition */
+  .predictive-search-modal__container {
+    transform: translateY(100%) !important;
+    transition: transform 0.3s cubic-bezier(0.32, 0.94, 0.6, 1) !important;
+  }
+  
+  .predictive-search-modal-overlay.is-active .predictive-search-modal__container {
+    transform: translateY(0) !important;
+  }
+
+  /* Compact Native Header styling */
+  .predictive-search-modal__header {
+    padding: 1.2rem 1.6rem !important;
+    gap: 1rem !important;
+  }
+
+  .predictive-search-modal__search-wrapper {
+    padding: 0 1.2rem !important;
+  }
+
+  .predictive-search-modal__search-wrapper input {
+    height: 4rem !important;
+    font-size: 1.4rem !important;
+  }
+
+  #PredictiveSearchClose {
+    padding: 1rem !important;
+  }
+
+  /* Mobile Content Spacing & Grids */
+  .predictive-search-modal__body {
+    padding: 1.6rem !important;
+  }
+
+  .predictive-search-section {
+    margin-bottom: 2.4rem !important;
+  }
+
+  /* Optimize card grids for narrow mobile displays */
+  .predictive-search-grid,
+  #PredictiveSearchSuggestions .predictive-search__results-list {
+    gap: 1.2rem !important;
+  }
+
+  #PredictiveSearchSuggestions .predictive-search__item-content {
+    padding: 1rem !important;
+    gap: 0.2rem !important;
+  }
+
+  .predictive-search-card__title,
+  #PredictiveSearchSuggestions .predictive-search__item-heading {
+    font-size: 1.1rem !important;
+  }
+
+  #PredictiveSearchSuggestions .price {
+    font-size: 1.1rem !important;
+  }
+
+  /* Clean, native-looking CTA button for term suggestion */
+  .predictive-search__search-for-button {
+    padding: 0 !important;
+    margin-top: 1.2rem !important;
+    width: 100% !important;
+    display: block !important;
+    border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
+  }
+
+  .predictive-search__item--term {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    font-size: 1.3rem !important;
+    font-weight: 500 !important;
+    padding: 1.2rem 1.6rem !important;
+    background: transparent !important;
+    color: #000000 !important;
+    border: none !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .predictive-search__item--term svg {
+    color: #000000 !important;
+    width: 1.6rem !important;
+    height: 1.6rem !important;
+  }
+}
+
+/* BUG-015 & BUG-017: Remove Borders, Outlines, Backgrounds, and Shadows from Product Cards in Search Modal */
+.predictive-search-modal__body .card-wrapper,
+.predictive-search-modal__body .card,
+.predictive-search-modal__body .card__inner {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: var(--border-radius) !important;
+}
+
+.predictive-search-modal__body .card::after,
+.predictive-search-modal__body .card__inner::after {
+  display: none !important;
+  content: none !important;
+  box-shadow: none !important;
+}
+
+/* BUG-016: Synchronize hover transition duration (250ms), timing (ease), and scale (1.03) */
+.predictive-search-modal__body .media.media--hover-effect > img {
+  transition: transform 250ms ease, opacity 250ms ease !important;
+}
+
+.predictive-search-modal__body .card-wrapper:hover .media.media--hover-effect > img:first-child:only-child {
+  transform: scale(1.03) !important;
+}
+
+.predictive-search-modal__body .card-wrapper:hover .media.media--hover-effect > img:first-child:not(:only-child) {
+  opacity: 0 !important;
+}
+
+.predictive-search-modal__body .card-wrapper:hover .media.media--hover-effect > img + img {
+  opacity: 1 !important;
+  transform: scale(1.03) !important;
+  transition: transform 250ms ease, opacity 250ms ease !important;
+}
+
+/* Ensure no wrapper-level scaling occurs inside the search modal body */
+.predictive-search-modal__body .card-wrapper:hover {
+  transform: none !important;
+}
+
+/* Disable underlines on product card links and text inside the search modal */
+.predictive-search-modal__body .product-card-wrapper a,
+.predictive-search-modal__body .product-card-wrapper a:hover,
+.predictive-search-modal__body .product-card-wrapper span,
+.predictive-search-modal__body .product-card-wrapper span:hover,
+.predictive-search-modal__body .product-card-wrapper h3,
+.predictive-search-modal__body .product-card-wrapper h3:hover {
+  text-decoration: none !important;
+}
+
+/* Fix layout collapse and alignment in search results grid on mobile and desktop */
+.predictive-search-modal__body .product-card-wrapper {
+  width: 100% !important;
+  display: block !important;
+  position: relative !important;
+}
+
+.predictive-search-modal__body .product-card-wrapper .product-card__image-link {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.predictive-search-modal__body .card {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.predictive-search-modal__body .card__inner {
+  width: 100% !important;
+}
+
+/* Make product names in search uppercase */
+.predictive-search-modal__body .card__heading,
+.predictive-search-modal__body .card__heading a,
+.predictive-search-card__title,
+#PredictiveSearchSuggestions .predictive-search__item-heading {
+  text-transform: uppercase !important;
+}
+
+/* Hide all badges on product cards in search results and suggestions */
+.predictive-search-modal__body .custom-badge,
+.predictive-search-modal__body .card__badge,
+.predictive-search-modal__body .badge,
+.predictive-search-modal__body .card__content .card__badge {
+  display: none !important;
+}

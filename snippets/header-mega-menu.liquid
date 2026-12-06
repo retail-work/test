@@ -1,0 +1,196 @@
+<nav class="header__inline-menu">
+  <ul class="list-menu list-menu--inline test" role="list">
+    {%- for link in section.settings.menu.links -%}
+      <li>
+        {%- if link.links != blank -%}
+          <header-menu>
+            <li class="mega-menu">
+              <!-- Gắn link nếu muốn -->
+              <!--
+                <a href="{{ link.url }}" class="header__menu-item list-menu__item link focus-inset">
+                  <span>{{- link.title | escape -}}</span>
+                </a>
+              -->
+              <span
+                class="header__menu-item list-menu__item link focus-inset underlined-link custom-span"
+                style="text-underline-offset:2px !important"
+              >
+                {{- link.title | escape -}}
+              </span>
+              <div
+                class="mega-menu__content gradient motion-reduce global-settings-popup "
+              >
+                <div class="mega-menu__container custom-width-designers page-width">
+                  {% if link.handle == 'designers' %}
+                    <!-- Hiển thị khi chọn DESIGNERS -->
+                    <div class="custom-designers-content">
+                      <div class="designers-discover">
+                        {% assign links_temp = '' %}
+                        {% for l in link.links %}
+                          {% assign l_lower = l.title | downcase %}
+                          {% capture links_temp %}{{ links_temp }}{{ l_lower }}|||{{ l.url }}|||{{ l.title }}~~~{% endcapture %}
+                        {% endfor %}
+
+                        {% assign sorted_raw = links_temp | split: '~~~' | sort %}
+                        {% assign current_group = '' %}
+
+                        <ul class="mega-menu__list three-columns custom-text">
+                          {% for item in sorted_raw %}
+                            {% unless item == blank %}
+                              {% assign parts = item | split: '|||' %}
+                              {% assign l_url = parts[1] %}
+                              {% assign l_title = parts[2] %}
+
+                              {% assign first_char = l_title | slice: 0, 1 | upcase %}
+
+                              {% if first_char >= 'A' and first_char <= 'Z' %}
+                                {% assign group = first_char %}
+                              {% elsif first_char >= '0' and first_char <= '9' %}
+                                {% assign group = '0-9' %}
+                              {% else %}
+                                {% assign group = '#' %}
+                              {% endif %}
+
+                              {%- comment -%}
+                                Nếu gặp group mới → đóng group cũ (trừ khi là lần đầu)
+                              {%- endcomment -%}
+                              {% if group != current_group %}
+                                {% if current_group != '' %}
+                                  </ul>
+                                  </li>
+                                  <!-- đóng group trước -->
+                                {% endif %}
+                                <li class="menu-group">
+                                  <div class="menu-group-title">{{ group }}</div>
+                                  <ul class="menu-group-list">
+                                    {% assign current_group = group %}
+                              {% endif %}
+
+                              <li>
+                                <a href="{{ l_url }}" class="mega-menu__link custom-text">
+                                  {{ l_title | escape }}
+                                </a>
+                              </li>
+
+                              {%- if forloop.last -%}
+                                </ul>
+                                </li>
+                                <!-- đóng group cuối -->
+                              {%- endif -%}
+                            {% endunless %}
+                          {% endfor %}
+                        </ul>
+                      </div>
+                      <!-- ẢNH BÊN PHẢI -->
+                      <div>
+                        <div class="designers-image">
+                          <a href="/collections/all">
+                            {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                          </a>
+                          <div class="brand-info">
+                            <p class="custom-text">Designer Spotlight</p>
+                            <h4>FEATURED BRAND</h4>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                  {% elsif link.handle == 'clothing' %}
+                    <!-- Hiển thị menu CLOTHING -->
+                    <div class="custom-designers-content custom-width">
+                      <div class="designers-discover">
+                        <!-- <h3>CLOTHING</h3> -->
+                        <ul class="featured-brands-list">
+                          {%- for childlink in link.links -%}
+                            <li>
+                              <a
+                                id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}"
+                                href="{{ childlink.url }}"
+                                class="mega-menu__link{% if childlink.current %} mega-menu__link--active{% endif %} custom-text"
+                                style="padding-bottom: 0;{% if childlink.title == 'SALE' %} color: red !important; font-weight: bold{% endif %}"
+                              >
+                                {{ childlink.title | escape }}
+                              </a>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                      </div>
+
+                      <!-- ẢNH BÊN PHẢI -->
+                      <div>
+                        <div class="designers-image">
+                          <a href="/collections/all">
+                            {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}
+                          </a>
+                          <div class="brand-info">
+                            <p class="custom-text">Shop New Arrival</p>
+                            <h4>NEW ARRIVALS</h4>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                  {% elsif link.handle == 'accessories' %}
+                    <!-- Hiển thị menu OTHERS -->
+                    <div class="custom-designers-content custom-width">
+                      <div class="designers-featured">
+                        <!-- <h3>ACCESSORIES</h3> -->
+                        <ul class="featured-brands-list">
+                          {%- for childlink in link.links -%}
+                            <li>
+                              <a
+                                id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}"
+                                href="{{ childlink.url }}"
+                                class="mega-menu__link{% if childlink.current %} mega-menu__link--active{% endif %} custom-text"
+                                style="padding-bottom: 0;"
+                              >
+                                {{ childlink.title | escape }}
+                              </a>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                      </div>
+                      <!-- discover-list -->
+
+                      <!-- ẢNH BÊN PHẢI -->
+                      <div>
+                        <div class="designers-image">
+                          <a href="/collections/all">
+                            {{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}
+                          </a>
+                          <div class="brand-info">
+                            <p class="custom-text">Accessories Featured</p>
+                            <h4>ACCESSORIES</h4>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </li>
+          </header-menu>
+
+        {%- else -%}
+          <a
+            id="HeaderMenu-{{ link.handle }}"
+            href="{{ link.url }}"
+            class="header__menu-item list-menu__item link link--text focus-inset custom-span"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            <span
+              {%- if link.current %}
+                class="header__active-menu-item underlined-link"
+              {% endif %}
+              style="text-underline-offset:2px !important"
+            >
+              {{- link.title | escape -}}
+            </span>
+          </a>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</nav>

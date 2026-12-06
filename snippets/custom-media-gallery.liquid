@@ -1,0 +1,121 @@
+{% comment %}
+  Custom media gallery component with responsive layout
+  - Desktop: Vertical list with larger images
+  - Mobile: Horizontal scrolling list with infinite loop
+{% endcomment %}
+
+{{ 'custom-media-gallery.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'custom-media-gallery.js' | asset_url }}" defer></script>
+
+<custom-media-gallery
+  id="CustomMediaGallery-{{ section.id }}"
+  role="region"
+  class="custom-media-gallery"
+  aria-label="{{ 'products.product.media.gallery_viewer' | t }}"
+>
+  <ul id="CustomMediaList-{{ section.id }}" class="custom-media-list">
+    {%- for media in product.media -%}
+      {%- assign image_width = 800 -%}
+      {%- assign image_height = image_width | divided_by: media.aspect_ratio -%}
+      <li id="CustomMediaItem-{{ section.id }}-{{ media.id }}" class="custom-media-item" data-media-index="{{ forloop.index0 }}">
+        <img
+          src="{{ media.preview_image | image_url: width: 800 }}"
+          data-full-src="{{ media.preview_image | image_url: width: 2400 }}"
+          data-index="{{ forloop.index0 }}"
+          srcset="
+            {%- if media.preview_image.width >= 360 -%}{{ media.preview_image | image_url: width: 360 }} 360w,{%- endif -%}
+            {%- if media.preview_image.width >= 533 -%}{{ media.preview_image | image_url: width: 533 }} 533w,{%- endif -%}
+            {%- if media.preview_image.width >= 720 -%}{{ media.preview_image | image_url: width: 720 }} 720w,{%- endif -%}
+            {%- if media.preview_image.width >= 900 -%}{{ media.preview_image | image_url: width: 900 }} 900w,{%- endif -%}
+            {{ media.preview_image | image_url: width: 1000 }} 1000w
+          "
+          sizes="(min-width: 750px) 50vw, 100vw"
+          alt="{{ media.alt | escape }}"
+          width="{{ image_width }}"
+          height="{{ image_height | round }}"
+          {% if forloop.first %}
+            loading="eager"
+            fetchpriority="high"
+          {% else %}
+            loading="lazy"
+          {% endif %}
+          class="custom-media-image"
+        >
+      </li>
+    {%- endfor -%}
+  </ul>
+  {%- if product.media.size > 1 -%}
+    <div class="custom-media-pagination" id="CustomMediaPagination-{{ section.id }}">
+      {%- for media in product.media -%}
+        <span class="custom-media-indicator{% if forloop.first %} active{% endif %}" data-index="{{ forloop.index0 }}"></span>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  <!-- Fullscreen Image Zoom Lightbox Modal -->
+  <div id="MediaZoomLightbox-{{ section.id }}" class="media-zoom-lightbox" aria-hidden="true" role="dialog">
+    <div class="media-zoom-lightbox__overlay"></div>
+    
+    <!-- Close Button (Nút X để tắt) -->
+    <button type="button" class="media-zoom-lightbox__close" aria-label="Close" title="Tắt (Esc)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    
+    <!-- Navigation Buttons (Nút dùng chuột bấm chuyển / quay lại ảnh) -->
+    {%- if product.media.size > 1 -%}
+      <button type="button" class="media-zoom-lightbox__nav media-zoom-lightbox__prev" aria-label="Previous image" title="Ảnh trước">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <button type="button" class="media-zoom-lightbox__nav media-zoom-lightbox__next" aria-label="Next image" title="Ảnh sau">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    {%- endif -%}
+
+    <div class="media-zoom-lightbox__stage">
+      <div class="media-zoom-lightbox__img-wrapper">
+        <img class="media-zoom-lightbox__image" src="" alt="">
+      </div>
+    </div>
+
+    <!-- Info & Horizontal Thumbnail Bar -->
+    <div class="media-zoom-lightbox__controls">
+      <div class="media-zoom-lightbox__info-badges">
+        {%- if product.media.size > 1 -%}
+          <div class="media-zoom-lightbox__counter">
+            <span class="media-zoom-lightbox__current">1</span> / <span class="media-zoom-lightbox__total">{{ product.media.size }}</span>
+          </div>
+        {%- endif -%}
+        <div class="media-zoom-lightbox__zoom-badge" title="Mức zoom">1x</div>
+      </div>
+
+      {%- if product.media.size > 1 -%}
+        <div class="media-zoom-lightbox__thumbnails">
+          {%- for media in product.media -%}
+            <button
+              type="button"
+              class="media-zoom-lightbox__thumb{% if forloop.first %} active{% endif %}"
+              data-index="{{ forloop.index0 }}"
+              aria-label="View photo {{ forloop.index }}"
+            >
+              <img
+                src="{{ media.preview_image | image_url: width: 160 }}"
+                alt="{{ media.alt | escape }}"
+                width="50"
+                height="50"
+                loading="lazy"
+              >
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</custom-media-gallery>
+

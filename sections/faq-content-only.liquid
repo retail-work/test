@@ -1,0 +1,100 @@
+{% schema %}
+{
+  "name": "FAQ Content Only",
+  "tag": "section",
+  "class": "faq-content-only-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "Frequently Asked Questions"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq_item",
+      "name": "FAQ Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ Content Only",
+      "settings": {
+        "section_title": "Frequently Asked Questions"
+      },
+      "blocks": [
+        {
+          "type": "faq_item",
+          "settings": {
+            "question": "What is your return policy?",
+            "answer": "<p>You can return within 30 days.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "question": "Do you offer free shipping?",
+            "answer": "<p>Yes, on orders over $50.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+<!-- DÙNG NGUYÊN CSS & JS CỦA BẠN -->
+<link rel="stylesheet" href="{{ 'sidebar-faq.css' | asset_url }}" media="print" onload="this.media='all'">
+<noscript>{{ 'sidebar-faq.css' | asset_url | stylesheet_tag }}</noscript>
+<script src="{{ 'sidebar-faq.js' | asset_url }}" defer></script>
+
+<section class="sidebar-faq-nested" id="faq-content-{{ section.id }}">
+  <div class="container page-width">
+    {% if section.settings.section_title != blank %}
+      <h2 style="text-align: left; margin-bottom: 2rem; font-weight: 600;">
+        {{ section.settings.section_title }}
+      </h2>
+    {% endif %}
+
+    <!-- CỘT PHẢI: TẤT CẢ FAQ LIÊN TIẾP -->
+    <div class="faq-content">
+      <div class="faq-sub-content active" data-main="0" data-sub="0">
+        <div class="faq-accordion">
+          {% for block in section.blocks %}
+            <div class="faq-item">
+              <div class="faq-q">
+                <div class="faq-qt">{{ block.settings.question }}</div>
+                <div class="toggle-icon">
+                  <svg
+                    class="toggle-svg"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 14 14"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="faq-a">{{ block.settings.answer }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

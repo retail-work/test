@@ -1,0 +1,73 @@
+{%- comment -%}
+  Renders the country picker for the localization form
+
+  Accepts:
+    - localPosition: pass in the position in which the form is coming up to create specific IDs
+{%- endcomment -%}
+
+<div class="disclosure">
+  <button
+    type="button"
+    class="disclosure__button localization-form__select localization-selector link link--text caption-large text_in_mobile"
+    aria-expanded="false"
+    aria-controls="{{ localPosition }}List"
+    aria-describedby="{{ localPosition }}Label"
+  >
+    <span>
+      {{- localization.country.currency.iso_code }}
+      {{ localization.country.currency.symbol }}
+      {% comment %}
+        {{ localization.country.currency.symbol }} | {{ localization.country.name | upcase -}}
+      {% endcomment %}
+    </span>
+    {% comment %}
+      {% render 'icon-caret' %}
+    {% endcomment %}
+  </button>
+  <div class="disclosure__list-wrapper" hidden>
+    <ul id="{{ localPosition }}List" role="list" class="disclosure__list list-unstyled">
+      {%- assign allowed_countries = 'US,SG,JP,KR,TW,CA,SE,DK,MY,TH,ID,PH,AE,GB,AU,CN,HK,CH,PL,CZ' | split: ',' -%}
+      {%- assign shown_currencies = '' -%}
+
+      {%- for country in localization.available_countries -%}
+        {%- if allowed_countries contains country.iso_code -%}
+          {%- unless shown_currencies contains country.currency.iso_code -%}
+            <li class="disclosure__item" tabindex="-1">
+              <a
+                class="link link--text disclosure__link caption-large focus-inset{% if country.iso_code == localization.country.iso_code %} disclosure__link--active{% endif %}"
+                href="#"
+                {% if country.iso_code == localization.country.iso_code %}
+                  aria-current="true"
+                {% endif %}
+                data-value="{{ country.iso_code }}"
+              >
+                <span class="localization-form__currency">
+                  {{ country.currency.iso_code }}
+                  {{ country.currency.symbol }}
+                </span>
+              </a>
+            </li>
+            {%- assign shown_currencies = shown_currencies | append: ',' | append: country.currency.iso_code -%}
+          {%- endunless -%}
+        {%- elsif country.currency.iso_code == 'EUR' -%}
+          {%- unless shown_currencies contains 'EUR' -%}
+            <li class="disclosure__item" tabindex="-1">
+              <a
+                class="link link--text disclosure__link caption-large focus-inset{% if country.iso_code == localization.country.iso_code %} disclosure__link--active{% endif %}"
+                href="#"
+                {% if country.iso_code == localization.country.iso_code %}
+                  aria-current="true"
+                {% endif %}
+                data-value="{{ country.iso_code }}"
+              >
+                <span class="localization-form__currency"> EUR € </span>
+              </a>
+            </li>
+            {%- assign shown_currencies = shown_currencies | append: ',EUR' -%}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+<input type="hidden" name="country_code" value="{{ localization.country.iso_code }}">

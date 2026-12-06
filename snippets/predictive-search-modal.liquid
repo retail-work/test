@@ -1,0 +1,126 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+
+<div id="PredictiveSearchModal" class="predictive-search-modal-overlay" role="dialog" aria-modal="true" aria-label="Search products" hidden>
+  <div class="predictive-search-modal__container">
+    <div class="predictive-search-modal__header">
+      <div class="predictive-search-modal__search-wrapper">
+        <svg class="icon icon-search" aria-hidden="true" focusable="false" viewBox="0 0 18 19">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M11.03 11.68A5.784 5.784 0 112.85 3.5a5.784 5.784 0 018.18 8.18zm.26 1.12a6.78 6.78 0 11.707-.707l4.356 4.355a.5.5 0 11-.707.708l-4.356-4.356z" fill="currentColor"></path>
+        </svg>
+        <input
+          type="search"
+          id="PredictiveSearchInput"
+          placeholder="Search"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-autocomplete="list"
+          aria-controls="PredictiveSearchResults"
+        >
+      </div>
+      <button type="button" id="PredictiveSearchClose" aria-label="Close search">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="predictive-search-modal__body">
+      <!-- 1️⃣ Empty State Panel (Recently Viewed & Recommended) -->
+      <div id="PredictiveSearchEmptyState" class="predictive-search-suggested">
+        <!-- Recently Viewed Section -->
+        <div id="PredictiveSearchRecentSection" class="predictive-search-section" hidden>
+          <div class="predictive-search-section__header">
+            <h3 class="predictive-search-section__title">Recently viewed</h3>
+            <button type="button" id="PredictiveSearchClearRecent" class="predictive-search-clear">Clear all</button>
+          </div>
+          <div id="PredictiveSearchRecentGrid" class="predictive-search-grid">
+            <!-- Dynamically populated via JavaScript -->
+          </div>
+        </div>
+
+        <!-- Products Recommendation Section -->
+        <div id="PredictiveSearchRecommendSection" class="predictive-search-section">
+          <div class="predictive-search-section__header">
+            <h3 class="predictive-search-section__title">Products</h3>
+          </div>
+          <div id="PredictiveSearchRecommendGrid" class="predictive-search-grid">
+            {%- liquid
+              assign recommend_collection = collections[settings.default_search_collection]
+              if recommend_collection == blank or recommend_collection.products.size == 0
+                assign recommend_collection = collections['search-recommendation']
+              endif
+              if recommend_collection == blank or recommend_collection.products.size == 0
+                assign recommend_collection = collections['featured']
+              endif
+              if recommend_collection == blank or recommend_collection.products.size == 0
+                assign recommend_collection = collections['best-seller']
+              endif
+              if recommend_collection == blank or recommend_collection.products.size == 0
+                for col in collections
+                  if col.products.size > 0
+                    assign recommend_collection = col
+                    break
+                  endif
+                endfor
+              endif
+            -%}
+            {%- if recommend_collection != blank and recommend_collection.products.size > 0 -%}
+              {%- for recommend_product in recommend_collection.products limit: 10 -%}
+                {%- liquid
+                  assign is_searchable = true
+                  if recommend_product.published_at == blank
+                    assign is_searchable = false
+                  endif
+                  if recommend_product.status != blank and recommend_product.status != 'active'
+                    assign is_searchable = false
+                  endif
+                  if is_searchable and recommend_product.metafields.seo.hidden == 1 or recommend_product.metafields.seo.hidden == '1'
+                    assign is_searchable = false
+                  endif
+                  if is_searchable and recommend_product.metafields.custom.pos_only == true or recommend_product.metafields.custom.pos_only == 'true' or recommend_product.metafields.custom.pos_only == 1 or recommend_product.metafields.custom.pos_only == '1'
+                    assign is_searchable = false
+                  endif
+                  if is_searchable
+                    for tag in recommend_product.tags
+                      assign tag_clean = tag | downcase | strip
+                      if tag_clean == 'pos' or tag_clean == 'pos only' or tag_clean == 'pos-only' or tag_clean == 'pos_only' or tag_clean == 'draft' or tag_clean == 'in-store only' or tag_clean == 'instore only' or tag_clean == 'offline' or tag_clean == 'no-online'
+                        assign is_searchable = false
+                        break
+                      endif
+                    endfor
+                  endif
+                -%}
+                {%- unless is_searchable -%}
+                  {%- continue -%}
+                {%- endunless -%}
+                {% render 'card-product',
+                  card_product: recommend_product,
+                  media_aspect_ratio: 'square',
+                  show_secondary_image: true,
+                  show_vendor: true,
+                  show_rating: false,
+                  lazy_load: true,
+                  show_quick_add: false,
+                  section_id: 'predictive-search-recommendations',
+                  show-custom-badge: true
+                %}
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+
+      <!-- 2️⃣ Suggestions Results Panel -->
+      <div id="PredictiveSearchResults" class="predictive-search-results" hidden>
+
+        
+        <!-- Fetch content container -->
+        <div id="PredictiveSearchSuggestions"></div>
+      </div>
+    </div>
+  </div>
+</div>

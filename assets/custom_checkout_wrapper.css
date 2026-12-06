@@ -1,0 +1,10 @@
+.shopify-payment-button {
+  position: relative;
+}
+
+.shopify-payment-button shopify-accelerated-checkout,
+.shopify-payment-button more-payment-options-link {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+}

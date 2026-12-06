@@ -1,0 +1,78 @@
+<div
+  class="image-with-text isolate{{ borders_class }}{{ corners_class }}{{ padding_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %} flex-1"
+  {{ block.shopify_attributes }}
+>
+  <div class="image-with-text__grid grid grid--gapless grid--1-col grid--{% if section.settings.desktop_image_width == 'medium' %}2-col-tablet{% else %}3-col-tablet{% endif %}{% if section.settings.image_layout contains 'alternate' %}{% cycle odd_class, even_class %}{% else %}{{ odd_class }}{% endif %}">
+    <div class="image-with-text__media-item image-with-text__media-item--{{ section.settings.desktop_image_width }} grid__item">
+      <a href="{{ block.settings.button_link }}" class="none_underlined-link" style="align-content: end;">
+        <div
+          class="image-with-text__media image-with-text__media--{{ section.settings.image_height }} gradient color-{{ section.settings.row_color_scheme }} global-media-settings{% if block.settings.image != blank %} media{% else %} image-with-text__media--placeholder placeholder{% endif %}"
+          {% if section.settings.image_height == 'adapt' and block.settings.image != blank %}
+            style="padding-bottom: {{ 1 | divided_by: block.settings.image.aspect_ratio | times: 100 }}%;"
+          {% endif %}
+        >
+          {%- if block.settings.image != blank -%}
+            {%- capture sizes -%}
+            (min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px,
+            (min-width: 750px) calc((100vw - 130px) / 2), calc((100vw - 50px) / 2)
+          {%- endcapture -%}
+            {{
+              block.settings.image
+              | image_url: width: 1500
+              | image_tag: loading: 'lazy', sizes: sizes, widths: '165, 360, 535, 750, 1070, 1500'
+            }}
+          {%- else -%}
+            {{ 'detailed-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+        </div>
+        <div
+          class="content_row mobile-justify-{{ block.settings.mobile_justify }}"
+          style="background: linear-gradient(to bottom, {{ block.settings.gradient_start }}, {{ block.settings.gradient_end }});{% if section.settings.image_height == 'adapt' and block.settings.image != blank %} padding-bottom: {{ 1 | divided_by: block.settings.image.aspect_ratio | times: 100 }}%;{% endif %};"
+        >
+          <div class="content_text">
+            {%- if block.settings.caption -%}
+              <p
+                class="image-with-text__text image-with-text__text--caption caption-with-letter-spacing caption-with-letter-spacing--medium"
+                style="color: {{  block.settings.color_text }};padding-bottom: 1rem;"
+              >
+                {{ block.settings.caption | escape }}
+              </p>
+            {%- endif -%}
+            {%- if block.settings.heading -%}
+              <h2
+                class="image-with-text__heading {{ section.settings.heading_size }} rte"
+                style="color: {{  block.settings.color_text }} !important"
+              >
+                {{ block.settings.heading }}
+              </h2>
+            {%- endif -%}
+            {%- if block.settings.text -%}
+              <div
+                class="image-with-text__text rte {{ section.settings.text_style }}"
+                style="color: {{  block.settings.color_text }}"
+              >
+                {{ block.settings.text }}
+              </div>
+            {%- endif -%}
+          </div>
+
+          <div class="content_button" style="padding-bottom: 1rem;">
+            {%- if block.settings.button_label != blank -%}
+              <a
+                class="button_1 none_underlined-link"
+                {% if block.settings.button_link == blank %}
+                  role="link" aria-disabled="true"
+                {% else %}
+                  href="{{ block.settings.button_link }}"
+                {% endif %}
+                style="color: {{ block.settings.color_text }}; border-color: {{ block.settings.color_border }};"
+              >
+                {{ block.settings.button_label | escape }}
+              </a>
+            {%- endif -%}
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>

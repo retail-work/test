@@ -1,0 +1,375 @@
+<style>
+  /* --- Custom Variant Picker --- */
+
+  /* Container */
+  .custom-variant-picker {
+    width: 100%;
+    max-width: 44rem;
+    font-family: inherit;
+  }
+
+  /* --- Dropdown --- */
+  .custom-select {
+    position: relative;
+    width: 100%;
+    margin: 1rem 0;
+  }
+
+  .custom-select__select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background: #f5f4f4;
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 0.5rem;
+    padding: 0.8rem 1.5rem;
+    width: 100%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1.4;
+    outline: none;
+    color: black !important;
+  }
+
+  /* Xóa hiệu ứng focus mặc định */
+  .custom-select__select:focus {
+    border-color: #000;
+    box-shadow: none;
+    outline: none;
+  }
+
+  /* Placeholder */
+  .custom-select__select option[disabled][hidden] {
+    color: #aaa;
+    border-radius: 0.5rem !important;
+  }
+
+  .custom-select__icon {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    transition: transform .18s ease;
+
+    /* Thêm kích thước để nó không bị collapse */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;   /* hoặc 20px */
+    height: 16px;
+  }
+  
+  .custom-select__icon svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .custom-select__select:focus + .custom-select__icon,
+  .custom-select__select:active + .custom-select__icon {
+    transform: translateY(-50%) rotate(180deg);
+  }
+
+  /* --- Radio Picker (Pills) --- */
+  .custom-variant-option-wrapper {
+    margin-bottom: 2rem;
+    width: 100%;
+  }
+
+  .variant-option-header {
+    display: block;
+    margin-bottom: 0.8rem;
+    width: 100%;
+  }
+
+  .custom-variant-option-wrapper .form__label {
+    margin: 0;
+    font-size: 1.3rem;
+    text-transform: lowercase;
+    letter-spacing: 0.05em;
+    font-weight: normal;
+    color: #000;
+  }
+
+  .variant-option-values-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .size-option-values-row {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 1rem !important;
+    width: 100% !important;
+  }
+
+  .size-option-values-row .custom-radios {
+    flex: 2 !important;
+    width: 65% !important;
+  }
+
+  .size-option-values-row .variant-status-badge {
+    flex: 1 !important;
+    width: 35% !important;
+    display: inline-flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    text-align: right !important;
+    margin-left: 0.5rem !important;
+  }
+
+  .custom-radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .custom-radios input[type="radio"] {
+    display: none;
+  }
+
+  .custom-radios label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 6.4rem;
+    height: 3.2rem;
+    padding: 0 1.6rem;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f5f5f5 0%, #e6e6e6 100%);
+    color: #444;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.9), inset 0 -2px 4px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.05);
+  }
+
+  .custom-radios input[type="radio"]:checked + label {
+    background: #000;
+    color: #fff;
+    border-color: #000;
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.2), inset 0 -2px 4px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.15);
+  }
+
+  .custom-radios label:hover {
+    border-color: #000;
+    background: linear-gradient(180deg, #e6e6e6 0%, #d8d8d8 100%);
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5), inset 0 -2px 4px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.05);
+  }
+
+  .custom-radios input[type="radio"].disabled + label {
+    opacity: 0.4;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+
+  .variant-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.1rem;
+    color: #000;
+    font-weight: 400;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    margin-left: 1rem;
+  }
+
+  .variant-status-icon {
+    display: none !important;
+  }
+
+  .variant-status-text {
+    letter-spacing: 0.05em;
+  }
+</style>
+
+{%- unless product.has_only_default_variant -%}
+  {%- liquid
+    assign active_variant = product.selected_variant
+    if active_variant == nil
+      for variant in product.variants
+        if variant.available and variant.inventory_quantity > 0
+          assign active_variant = variant
+          break
+        endif
+      endfor
+    endif
+    if active_variant == nil
+      assign active_variant = product.selected_or_first_available_variant
+    endif
+  -%}
+  {%- if block.settings.picker_type == 'button' or true -%}
+    <!-- ✅ Radio Picker -->
+    <variant-radios
+      id="variant-radios-{{ section.id }}-{{ id_append }}"
+      class="custom-variant-picker no-js-hidden"
+      data-section="{{ section.id }}"
+      data-url="{{ product.url }}"
+      {% if update_url == false %}
+        data-update-url="false"
+      {% endif %}
+      {{ block.shopify_attributes }}
+    >
+      {%- for option in product.options_with_values -%}
+        {%- assign option_name_downcase = option.name | downcase -%}
+        <div class="custom-variant-option-wrapper" data-option-name="{{ option.name }}">
+          <div class="variant-option-header">
+            <span class="form__label">select a {{ option.name | downcase }}:</span>
+          </div>
+          
+          <div class="variant-option-values-row{% if option_name_downcase == 'size' %} size-option-values-row{% endif %}">
+            <fieldset class="custom-radios">
+              {% render 'product-variant-options', product: product, option: option, block: block, id_append: id_append, preferred_variant: active_variant %}
+            </fieldset>
+            
+            {%- if option_name_downcase == 'size' -%}
+              {%- liquid
+                assign availability_val = product.metafields.custom.availability.value | default: product.metafields.custom.availability | strip | downcase
+                assign status_text = ''
+                
+                if availability_val contains 'made to order' or availability_val contains 'made-to-order'
+                  assign status_text = 'MADE-TO-ORDER'
+                elsif availability_val contains 'pre-order' or availability_val contains 'preorder'
+                  assign status_text = 'Pre-order'
+                elsif availability_val contains 'ready to ship'
+                  assign status_text = 'Ready to ship'
+                endif
+                
+                if status_text == ''
+                  assign is_preorder = false
+                  for tag in product.tags
+                    assign tag_downcase = tag | downcase
+                    if tag_downcase == 'pre-order' or tag_downcase == 'preorder'
+                      assign is_preorder = true
+                      break
+                    endif
+                  endfor
+                  if active_variant.inventory_policy == 'continue' and active_variant.inventory_quantity <= 0
+                    assign is_preorder = true
+                  endif
+                  
+                  if is_preorder
+                    assign status_text = 'Pre-order'
+                  else
+                    assign status_text = 'Ready to ship'
+                  endif
+                endif
+              -%}
+              <div class="variant-status-badge">
+                {%- if status_text == 'Pre-order' -%}
+                  <svg class="variant-status-icon pre-order-icon" viewBox="0 0 10 10" fill="currentColor">
+                    <rect x="0.5" y="0.5" width="9" height="9" stroke="currentColor" stroke-width="1.2" fill="none"/>
+                    <rect x="0.5" y="0.5" width="3.5" height="9" fill="currentColor"/>
+                    <rect x="6" y="0.5" width="3.5" height="9" fill="currentColor"/>
+                  </svg>
+                  <span class="variant-status-text pre-order-text">Pre-order</span>
+                {%- elsif status_text == 'MADE-TO-ORDER' -%}
+                  <svg class="variant-status-icon made-to-order-icon" viewBox="0 0 10 10" fill="currentColor">
+                    <rect x="0.5" y="0.5" width="9" height="9" stroke="currentColor" stroke-width="1.2" fill="none"/>
+                    <rect x="2" y="2" width="6" height="6" fill="currentColor"/>
+                  </svg>
+                  <span class="variant-status-text made-to-order-text">MADE-TO-ORDER</span>
+                {%- else -%}
+                  <svg class="variant-status-icon ready-to-ship-icon" viewBox="0 0 10 10" fill="currentColor">
+                    <rect x="0.5" y="0.5" width="9" height="9" stroke="currentColor" stroke-width="1.2" fill="none"/>
+                    <rect x="5" y="0.5" width="4.5" height="4.5" fill="currentColor"/>
+                    <rect x="0.5" y="5" width="4.5" height="4.5" fill="currentColor"/>
+                  </svg>
+                  <span class="variant-status-text ready-to-ship-text">Ready to ship</span>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+      <script type="application/json">
+        {{ product.variants | json }}
+      </script>
+    </variant-radios>
+
+  {%- else -%}
+    <!-- ✅ Dropdown Picker -->
+    <variant-selects
+      id="variant-selects-{{ section.id }}-{{ id_append }}"
+      class="custom-variant-picker no-js-hidden"
+      data-section="{{ section.id }}"
+      data-url="{{ product.url }}"
+      {% if update_url == false %}
+        data-update-url="false"
+      {% endif %}
+      {{ block.shopify_attributes }}
+    >
+      {%- for option in product.options_with_values -%}
+        <div class="custom-select">
+          <select
+            id="Option-{{ section.id }}-{{ forloop.index0 }}-{{ id_append }}"
+            class="custom-select__select"
+            name="options[{{ option.name | escape }}]"
+            form="{{ product_form_id }}"
+          >
+            <!-- Placeholder -->
+            <option value="" selected disabled>Select {{ option.name }}</option>
+            {% render 'product-variant-options', product: product, option: option, block: block, id_append: id_append, preferred_variant: active_variant %}
+          </select>
+
+          <!-- Caret icon -->
+          <span class="custom-select__icon">
+            {% render 'icon-caret' %}
+          </span>
+        </div>
+      {%- endfor -%}
+
+      <script type="application/json">
+        {{ product.variants | json }}
+      </script>
+    </variant-selects>
+  {%- endif -%}
+{%- endunless -%}
+
+<!-- ✅ Noscript fallback -->
+<noscript class="product-form__noscript-wrapper-{{ section.id }}">
+  <div class="product-form__input{% if product.has_only_default_variant %} hidden{% endif %}">
+    <label class="form__label" for="Variants-{{ section.id }}">
+      {{- 'products.product.product_variants' | t -}}
+    </label>
+    <div class="custom-select">
+      <select
+        name="id"
+        id="Variants-{{ section.id }}"
+        class="custom-select__select"
+        form="{{ product_form_id }}"
+      >
+        {%- for variant in product.variants -%}
+          <option
+            {% if variant == active_variant %}
+              selected
+            {% endif %}
+            {% if variant.available == false %}
+              disabled
+            {% endif %}
+            value="{{ variant.id }}"
+          >
+            {{ variant.title }} - {{ variant.price | money }}
+            {%- if variant.available == false %} (Sold out){% endif %}
+          </option>
+        {%- endfor -%}
+      </select>
+      <span class="custom-select__icon">
+        {% render 'icon-caret' %}
+      </span>
+    </div>
+  </div>
+</noscript>

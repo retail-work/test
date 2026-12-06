@@ -1,0 +1,433 @@
+/* 🔹 Shared: Pointer zoom on product images */
+.custom-media-image {
+  cursor: zoom-in;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* 🔹 Hover Magnifying Lens Box (Kính lúp vuông di theo con trỏ chuột) */
+.custom-media-item {
+  position: relative;
+}
+
+.custom-media-lens-box {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border: 2.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.2), 0 12px 35px rgba(0, 0, 0, 0.4);
+  border-radius: 6px;
+  pointer-events: none;
+  display: none;
+  z-index: 50;
+  overflow: hidden;
+  background-repeat: no-repeat;
+  background-color: #ffffff;
+}
+
+/* 🔹 Desktop: Ảnh xếp dọc */
+@media (min-width: 769px) {
+  .custom-media-gallery {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+  }
+
+  .custom-media-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .custom-media-image {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .custom-media-image:hover {
+    opacity: 0.95;
+  }
+}
+
+/* 🔹 Mobile: Ảnh nằm ngang và cuộn vô tận */
+@media (max-width: 768px) {
+  .custom-media-gallery {
+    width: 100vw;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .custom-media-list {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    gap: 0;
+    max-height: 100%;
+    transition: transform 0.3s ease-out;
+    will-change: transform;
+    overflow: hidden;
+  }
+
+  .custom-media-item {
+    flex-shrink: 0;
+    width: calc(100vw - 30px);
+    height: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .custom-media-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Pagination indicators below carousel */
+  .custom-media-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+    margin-bottom: 10px;
+    z-index: 10;
+  }
+
+  .custom-media-indicator {
+    width: 16px;
+    height: 2px;
+    border-radius: 1px;
+    background-color: rgba(0, 0, 0, 0.2);
+    transition: background-color 0.3s ease, width 0.3s ease;
+    cursor: pointer;
+  }
+
+  .custom-media-indicator.active {
+    background-color: rgba(0, 0, 0, 0.8);
+    width: 28px;
+  }
+}
+
+/* 🔹 Fullscreen Image Zoom Lightbox Modal (Blur background & Multi-stage zoom) */
+.media-zoom-lightbox {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.media-zoom-lightbox.is-open {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+body.media-zoom-open {
+  overflow: hidden !important;
+}
+
+/* Mờ phần nền dưới khi mở zoom */
+.media-zoom-lightbox__overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: #000000 !important;
+  background: rgba(0, 0, 0, 0.94) !important;
+  backdrop-filter: blur(25px) !important;
+  -webkit-backdrop-filter: blur(25px) !important;
+  z-index: 1 !important;
+}
+
+/* Nút X để tắt - Icon đen tối giản, không nền đen, không viền tròn */
+.media-zoom-lightbox__close {
+  position: fixed !important;
+  top: 24px !important;
+  right: 28px !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #000000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  z-index: 100 !important;
+  transition: transform 0.2s ease, opacity 0.2s ease !important;
+  opacity: 0.85 !important;
+  padding: 0 !important;
+}
+
+.media-zoom-lightbox__close:hover {
+  background: transparent !important;
+  opacity: 1 !important;
+  transform: scale(1.18) rotate(90deg) !important;
+}
+
+.media-zoom-lightbox__close svg,
+.media-zoom-lightbox__close svg * {
+  stroke: #000000 !important;
+  color: #000000 !important;
+  stroke-width: 2px !important;
+}
+
+/* Nút chuyển ảnh Next / Prev - Icon đen tối giản, không nền đen, không viền tròn */
+.media-zoom-lightbox__nav {
+  position: fixed !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #000000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  z-index: 100 !important;
+  transition: transform 0.2s ease, opacity 0.2s ease !important;
+  opacity: 0.85 !important;
+  padding: 0 !important;
+}
+
+.media-zoom-lightbox__nav:hover {
+  background: transparent !important;
+  opacity: 1 !important;
+}
+
+.media-zoom-lightbox__nav svg,
+.media-zoom-lightbox__nav svg * {
+  stroke: #000000 !important;
+  color: #000000 !important;
+  stroke-width: 2px !important;
+}
+
+.media-zoom-lightbox__prev {
+  left: 28px !important;
+}
+
+.media-zoom-lightbox__prev:hover {
+  transform: translateY(-50%) scale(1.2) !important;
+}
+
+.media-zoom-lightbox__next {
+  right: 28px !important;
+}
+
+.media-zoom-lightbox__next:hover {
+  transform: translateY(-50%) scale(1.2) !important;
+}
+
+.media-zoom-lightbox__stage {
+  position: relative;
+  z-index: 2;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.media-zoom-lightbox__img-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.media-zoom-lightbox__image {
+  max-width: 98vw;
+  max-height: 96vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 0;
+  cursor: zoom-in;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Kéo chuột di chuyển ảnh khi zoom */
+.media-zoom-lightbox__image.is-zoomed,
+.media-zoom-lightbox__image.is-zoomed-2 {
+  cursor: grab;
+}
+
+.media-zoom-lightbox__image.is-dragging {
+  cursor: grabbing !important;
+  transition: none !important;
+}
+
+.media-zoom-lightbox__controls {
+  position: fixed !important;
+  bottom: 20px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+  z-index: 100 !important;
+  max-width: 92vw !important;
+}
+
+.media-zoom-lightbox__info-badges {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+}
+
+.media-zoom-lightbox__counter,
+.media-zoom-lightbox__zoom-badge {
+  color: #ffffff !important;
+  font-size: 1.2rem !important;
+  font-family: inherit !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.12em !important;
+  background: rgba(0, 0, 0, 0.75) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  padding: 4px 14px !important;
+  border-radius: 20px !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4) !important;
+}
+
+.media-zoom-lightbox__zoom-badge {
+  font-weight: 600 !important;
+}
+
+.media-zoom-lightbox__thumbnails {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  max-width: 90vw !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+
+.media-zoom-lightbox__thumbnails::-webkit-scrollbar {
+  display: none !important;
+}
+
+.media-zoom-lightbox__thumb {
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 52px !important;
+  border-radius: 6px !important;
+  overflow: hidden !important;
+  border: 1.5px solid rgba(0, 0, 0, 0.2) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #ffffff !important;
+  cursor: pointer !important;
+  opacity: 0.65 !important;
+  transition: opacity 0.25s ease, border-color 0.25s ease, transform 0.25s ease !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+.media-zoom-lightbox__thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+.media-zoom-lightbox__thumb:hover {
+  opacity: 0.95 !important;
+  transform: scale(1.06) !important;
+}
+
+.media-zoom-lightbox__thumb.active {
+  opacity: 1 !important;
+  border: 2px solid #ffffff !important;
+  outline: 1.5px solid #000000 !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4) !important;
+  transform: scale(1.08) !important;
+}
+
+.media-zoom-lightbox__zoom-badge {
+  color: #ffffff !important;
+  font-size: 1.2rem !important;
+  font-family: inherit !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+  background: rgba(0, 0, 0, 0.7) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  padding: 4px 14px !important;
+  border-radius: 20px !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4) !important;
+}
+
+@media (max-width: 768px) {
+  .media-zoom-lightbox__nav {
+    width: 44px;
+    height: 44px;
+  }
+  .media-zoom-lightbox__prev {
+    left: 12px;
+  }
+  .media-zoom-lightbox__next {
+    right: 12px;
+  }
+  .media-zoom-lightbox__close {
+    top: 16px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+  }
+}
+    right: 16px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+
+
