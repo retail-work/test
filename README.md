@@ -1,111 +1,115 @@
-# Shopify Theme Frontend Test
+# ASTOUD | E-Commerce Technical Engineer Round 2
 
-Repository này là bài test kỹ thuật dành cho ứng viên **Shopify / Frontend Developer**, được xây dựng trên nền tảng Shopify Dawn theme.
+This repository is the technical test for candidates applying for the **E-Commerce Technical Engineer** role. It is built on the Shopify Dawn theme.
+
+> **Deadline:** Saturday, 19 December 2026
 
 ---
 
-## 1. Nội dung bài test
+## 1. What the test covers
 
-Ứng viên kiểm tra và hoàn thiện 3 hạng mục trên trang chi tiết sản phẩm ([`templates/product.json`](templates/product.json)):
+Review and complete 3 items on the product detail page ([`templates/product.json`](templates/product.json)):
 
 1. **Complementary Products**
-   - File liên quan: [`sections/complementary-products.liquid`](sections/complementary-products.liquid)
-   - Yêu cầu: Kiểm tra, hoàn thiện hiển thị và trải nghiệm người dùng (responsive desktop/mobile) cho khu vực sản phẩm gợi ý đi kèm (`Style with`).
+   - Related file: [`sections/complementary-products.liquid`](sections/complementary-products.liquid)
+   - Requirement: Review and finish the display and user experience (responsive on desktop and mobile) for the suggested companion products area (`Style with`).
 
-2. **Grid thành Scroll**
-   - File liên quan: [`sections/featured-vender.liquid`](sections/featured-vender.liquid), [`sections/featured-collection.liquid`](sections/featured-collection.liquid), [`sections/complementary-products.liquid`](sections/complementary-products.liquid)
-   - Yêu cầu: Chuyển đổi hiển thị danh sách sản phẩm từ dạng Grid sang dạng Scroll ngang (Slider / Horizontal Scroll) mượt mà trên các breakpoint theo yêu cầu.
+2. **Grid to Scroll**
+   - Related files: [`sections/featured-vender.liquid`](sections/featured-vender.liquid), [`sections/featured-collection.liquid`](sections/featured-collection.liquid), [`sections/complementary-products.liquid`](sections/complementary-products.liquid)
+   - Requirement: Change the product list display from a Grid to a smooth horizontal Scroll (Slider / Horizontal Scroll) at the required breakpoints.
 
-3. **Hình Brands - Description**
-   - File liên quan: [`sections/featured-vender.liquid`](sections/featured-vender.liquid)
-   - Yêu cầu: Hiển thị & tối ưu thẻ Cover của Brand (ảnh `vendor_collection.featured_image` + mô tả `vendor_collection.description`) đi kèm danh sách sản phẩm cùng Brand/Vendor.
+3. **Brand Image and Description**
+   - Related file: [`sections/featured-vender.liquid`](sections/featured-vender.liquid)
+   - Requirement: Display and optimise the Brand Cover card (image `vendor_collection.featured_image` + description `vendor_collection.description`) alongside the list of products from the same Brand/Vendor.
 
 ---
 
-## 2. Yêu cầu môi trường
+## 2. Environment requirements
 
-- **Node.js** (khuyến nghị bản LTS)
+- **Node.js** (LTS version recommended)
 - **Shopify CLI** (`@shopify/cli`)
   ```bash
   npm install -g @shopify/cli @shopify/theme
   ```
-- **Tài khoản Shopify Partners** (miễn phí tại [partners.shopify.com](https://partners.shopify.com/)) để tạo **Development Store** riêng cho việc chạy và test giao diện.
+- **Shopify Partners account** (free at [partners.shopify.com](https://partners.shopify.com/)) to create your own **Development Store** for running and testing the theme.
 
 ---
 
-## 3. Hướng dẫn chạy project (Local Development)
+## 3. Running the project (Local Development)
 
-1. **Tạo Development Store**:
-   - Đăng nhập [Shopify Partners](https://partners.shopify.com/) → **Stores** → **Add store** → chọn **Create development store** (chọn mục đích *Build for a client* hoặc *Test and build*).
-2. **Chạy server phát triển với Shopify CLI**:
-   Mở terminal tại thư mục gốc của project và chạy:
+1. **Create a Development Store**:
+   - Log in to [Shopify Partners](https://partners.shopify.com/) → **Stores** → **Add store** → choose **Create development store** (pick the purpose *Build for a client* or *Test and build*).
+2. **Start the development server with Shopify CLI**:
+   Open a terminal in the project's root folder and run:
    ```bash
-   shopify theme dev --store <ten-store-cua-ban>.myshopify.com
+   shopify theme dev --store <your-store-name>.myshopify.com
    ```
-3. **Xem giao diện**:
-   - Mở đường dẫn preview local (mặc định `http://127.0.0.1:9292`) hoặc link Theme Editor mà Shopify CLI hiển thị trong terminal.
+3. **View the theme**:
+   - Open the local preview link (by default `http://127.0.0.1:9292`) or the Theme Editor link that Shopify CLI shows in the terminal.
 
 ---
 
-## 4. Hướng dẫn tạo dữ liệu giả (Fake Data) trên Dev Store
+## 4. Creating sample (fake) data on the Dev Store
 
-Vì repo đã lược bỏ toàn bộ dữ liệu kết nối với store production, bạn hãy tạo nhanh dữ liệu mẫu trong Shopify Admin của Dev Store để test đầy đủ 3 phần:
+Because this repo has had all data connected to the production store removed, quickly create some sample data in your Dev Store's Shopify Admin so you can test all 3 items:
 
-### A. Fake data cho `Hình Brands - Description` & `Grid thành Scroll`
-Section `sections/featured-vender.liquid` hoạt động theo cơ chế map `product.vendor | handleize` sang **Collection** có handle tương ứng (`collections[vendor_handle]`).
+### A. Sample data for `Brand Image and Description` & `Grid to Scroll`
+The `sections/featured-vender.liquid` section works by mapping `product.vendor | handleize` to the **Collection** with the matching handle (`collections[vendor_handle]`).
 
-1. Trong Shopify Admin → **Products → Collections → Create collection**:
-   - **Title:** Ví dụ `Demo Brand` (Shopify tự tạo handle là `demo-brand`).
-   - **Image:** Upload 1 ảnh bất kỳ làm **Collection image** (sẽ hiển thị làm hình Brand).
-   - **Description:** Nhập vài dòng giới thiệu ngắn (sẽ hiển thị phần description trên ảnh Brand).
-2. Trong **Products → Add product**, tạo **6–10 sản phẩm mẫu**:
-   - Đặt **Vendor** là `Demo Brand` (khớp với tên Collection vừa tạo).
-   - Upload ảnh sản phẩm, đặt giá và trạng thái **Active**.
-   - Gán tất cả sản phẩm này vào collection `Demo Brand`.
+1. In Shopify Admin → **Products → Collections → Create collection**:
+   - **Title:** For example `Demo Brand` (Shopify automatically creates the handle `demo-brand`).
+   - **Image:** Upload any image as the **Collection image** (it will be shown as the Brand image).
+   - **Description:** Enter a few short lines of introduction (shown as the description on the Brand image).
+2. In **Products → Add product**, create **6–10 sample products**:
+   - Set the **Vendor** to `Demo Brand` (matching the name of the Collection you just created).
+   - Upload product images, set a price and set the status to **Active**.
+   - Add all of these products to the `Demo Brand` collection.
 
-### B. Fake data cho `Complementary Products`
-Section `sections/complementary-products.liquid` đọc danh sách sản phẩm đi kèm từ một trong các nguồn metafield (và chỉ hiển thị khi có **từ 2 sản phẩm trở lên**):
+### B. Sample data for `Complementary Products`
+The `sections/complementary-products.liquid` section reads the list of companion products from one of these metafield sources (and only shows when there are **2 or more products**):
 - `product.metafields['shopify--discovery--product_recommendation']['complementary_products'].value`
 - `product.metafields.shopify.recommendations.complementary_products.value`
 - `product.metafields.custom.complementary_products.value`
 
-Bạn có thể chọn **1 trong 2 cách** sau để tạo dữ liệu mẫu:
-- **Cách 1 (Khuyên dùng):** Cài app miễn phí **Shopify Search & Discovery** trên Dev Store → chọn 1 sản phẩm mẫu → thêm **≥ 2 Complementary products**.
-- **Cách 2 (Dùng Metafield thủ công):** Vào **Settings → Custom data → Products → Add definition**:
+Choose **one of the 2 methods** below to create sample data:
+- **Method 1 (Recommended):** Install the free **Shopify Search & Discovery** app on the Dev Store → choose a sample product → add **2 or more Complementary products**.
+- **Method 2 (Manual metafield):** Go to **Settings → Custom data → Products → Add definition**:
   - **Namespace and key:** `custom.complementary_products`
-  - **Type:** `Product` → chọn **List of products**
-  - Sau đó mở chi tiết 1 sản phẩm mẫu trong Admin, kéo xuống phần **Metafields** và chọn **≥ 2 sản phẩm** khác.
+  - **Type:** `Product` → choose **List of products**
+  - Then open a sample product in Admin, scroll down to the **Metafields** section and select **2 or more** other products.
 
 ---
 
-## 5. Cấu trúc file chính cần quan tâm
+## 5. Key files to focus on
 
 ```text
 ├── assets/
-│   ├── component-slider.css          # CSS cho slider/scroll
-│   ├── section-related-products.css  # CSS cho complementary & related products
-│   └── template-collection.css       # CSS cho lưới sản phẩm / collection
+│   ├── component-slider.css          # CSS for slider/scroll
+│   ├── section-related-products.css  # CSS for complementary & related products
+│   └── template-collection.css       # CSS for product grid / collection
 ├── config/
-│   ├── settings_data.json            # Cấu hình theme (color scheme, typography...)
+│   ├── settings_data.json            # Theme settings (color scheme, typography...)
 │   └── settings_schema.json
 ├── layout/
-│   └── theme.liquid                  # Layout chính
+│   └── theme.liquid                  # Main layout
 ├── sections/
-│   ├── complementary-products.liquid # Section Complementary Products
-│   ├── featured-vender.liquid        # Section Brand Cover (hình + description) & sản phẩm cùng Brand
-│   ├── featured-collection.liquid    # Section Featured Collection (tham khảo grid/slider)
-│   └── main-product.liquid           # Section thông tin sản phẩm chính
+│   ├── complementary-products.liquid # Complementary Products section
+│   ├── featured-vender.liquid        # Brand Cover section (image + description) & products from the same Brand
+│   ├── featured-collection.liquid    # Featured Collection section (grid/slider reference)
+│   └── main-product.liquid           # Main product information section
 ├── snippets/
-│   └── card-product.liquid           # Component thẻ sản phẩm
+│   └── card-product.liquid           # Product card component
 └── templates/
-    └── product.json                  # Template trang sản phẩm mặc định
+    └── product.json                  # Default product page template
 ```
 
 ---
 
-## 6. Nộp bài
+## 6. Submission
 
-Sau khi hoàn thành:
-1. Kiểm tra giao diện trên cả **Desktop** và **Mobile** (trình duyệt & DevTools).
-2. Đảm bảo code sạch, không để lại console error hay CSS/JS xung đột.
-3. Đẩy code lên branch / repository theo hướng dẫn của người phỏng vấn (hoặc nén file theme gửi kèm ảnh chụp / video demo kết quả).
+**Deadline: Saturday, 19 December 2026**
+
+When you have finished:
+1. Check the theme on both **Desktop** and **Mobile** (in the browser and with DevTools).
+2. Make sure the code is clean, with no console errors and no conflicting CSS/JS.
+3. Push your code to a branch / repository as instructed by the interviewer (or zip the theme files and send them along with screenshots / a demo video of the result).
